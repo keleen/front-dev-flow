@@ -70,7 +70,9 @@ description: 用于在已有 Vue、Nuxt、React 或 Next.js Git 仓库中按 fro
 
 ### 4. 实施与独立验收
 
-按计划执行 TDD。运行目标工作区及受影响前端依赖范围内的 lint、类型检查、构建、单元、组件和集成测试。影响运行时行为或渲染时执行 `$front-dev-flow:playwright-e2e-validation`。存在 Figma 或 UI 真相源时执行 `$front-dev-flow:storybook-figma-validation`。
+按计划执行 TDD。运行目标工作区及受影响前端依赖范围内的 lint、类型检查、构建、单元、组件和集成测试。
+
+E2E 必须形成明确结论：适用时执行 `$front-dev-flow:playwright-e2e-validation` 并输出测试报告证据；不执行时必须记录不执行原因。Storybook/Figma 对比必须形成明确结论：存在 Figma 或 UI 真相源时执行 `$front-dev-flow:storybook-figma-validation`；不执行时必须记录缺少真相源、无 UI 改动或能力阻断等原因。
 
 支持 MCP Apps 的宿主中，每个已执行或获批不适用的质量门都使用 `record_quality_gate` 记录名称、状态、摘要和证据路径；发现失败、阻断或未执行时不得省略记录。
 
@@ -78,7 +80,7 @@ description: 用于在已有 Vue、Nuxt、React 或 Next.js Git 仓库中按 fro
 
 调用独立代码审查并修复 P0/P1/P2。最终调用 `$front-dev-flow:branch-change-test-assessment` 分析当前分支相对默认分支的提交、暂存、未暂存和未跟踪改动。生成 `delivery-report.md` 和交付摘要。
 
-`delivery-report.md` 必须承接整分支评估结论，明确包含“改动背景”“改动范围”“影响范围”“是否建议测试”和“测试用例”。请求 `COMPLETED` 前，`branch-change-test-assessment` 必须作为质量门记录，且终态裁决输入必须提供上述整分支评估详情。
+`delivery-report.md` 必须承接整分支评估结论，明确包含“改动背景”“改动范围”“影响范围”“是否建议测试”和“测试用例”。请求 `COMPLETED` 前，`branch-change-test-assessment`、`playwright-e2e-validation` 和 `storybook-figma-validation` 必须作为质量门记录；E2E 或 Storybook/Figma 对比若已执行通过，必须提供报告证据路径，未执行则必须在质量门摘要中说明原因。终态裁决输入必须提供上述整分支评估详情。
 
 支持 MCP Apps 的宿主中，代码审查、视觉验收和整分支评估发现的问题必须使用 `record_review_finding` 记录。请求 `COMPLETED` 前必须调用 `finalize_delivery`；若工具返回 `accepted=false`，只能继续修复、请求用户裁决 `PARTIAL`，或进入 `WAITING_USER`，不得手写报告绕过终态裁决。
 

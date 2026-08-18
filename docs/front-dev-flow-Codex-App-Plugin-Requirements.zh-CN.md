@@ -514,6 +514,8 @@ Plugin 必须综合自然语言、文档、Figma、截图、接口、埋点和�
 
 ### FR-10 专项质量验证
 
+E2E 验证必须形成明确质量门结论：适用时执行 `$front-dev-flow:playwright-e2e-validation` 并输出测试报告证据；不适用、无法执行或用户未授权时，必须记录不执行原因，不能省略该质量门。Storybook/Figma 对比必须使用 `$front-dev-flow:storybook-figma-validation` 执行；不执行时必须记录缺少真相源、无 UI 改动、Storybook 不可用或能力阻断等原因。
+
 | 触发条件 | 必须验证的内容 |
 |---|---|
 | UI 改动 | WCAG 2.2 AA、键盘操作、焦点、语义、标签、错误提示、颜色对比和浏览器兼容 |
@@ -786,8 +788,8 @@ Plugin 不得只输出内部错误码、证据路径或“请处理后重试”�
 | 两次用户审批 | 所有任务 | 未批准不得进入下一阶段 |
 | TDD | 所有可执行代码 | RED、GREEN、REFACTOR 及真实执行证据完整 |
 | 仓库已有质量脚本 | 所有任务 | 目标工作区及受影响前端依赖范围内无新增或恶化失败 |
-| Playwright E2E | 影响运行时行为或产物 | 主要成功路径和关键错误/边界通过，且用例有效性已证明 |
-| Storybook/真实页面视觉验收 | 有 Figma 或 UI 真相源 | 结构和样式通过后，截图差异满足阈值 |
+| Playwright E2E | 所有任务都必须记录该质量门；适用于运行时行为、渲染或产物受影响时 | 适用时执行 `$front-dev-flow:playwright-e2e-validation` 并输出报告证据；不执行时说明原因 |
+| Storybook/真实页面视觉验收 | 所有任务都必须记录该质量门；有 Figma 或 UI 真相源时适用 | 适用时执行 `$front-dev-flow:storybook-figma-validation` 并输出对比报告；不执行时说明原因 |
 | WCAG 与浏览器兼容 | UI 受影响 | 新增/改变内容符合要求，既有问题不新增、不恶化 |
 | SSR/hydration | 框架服务端或相关配置受影响 | SSR、hydration、直达/刷新、错误和环境隔离通过 |
 | SEO | 公开页面或元数据受影响 | 明确的元数据和可索引性预期通过 |

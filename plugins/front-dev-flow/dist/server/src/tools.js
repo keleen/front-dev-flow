@@ -86,6 +86,17 @@ const REQUIRED_ARTIFACT_FILES = [
 ];
 // Figma 输入存在时需要额外创建的条件产物。
 const FIGMA_ARTIFACT_FILES = ["figma.md", "figma-validation.md"];
+// COMPLETED 终态必须记录的专项质量门；执行或不执行都要留下可审计结论。
+const REQUIRED_COMPLETION_GATE_NAMES = [
+    "branch-change-test-assessment",
+    "playwright-e2e-validation",
+    "storybook-figma-validation"
+];
+// 这些专项门禁如果标记为已执行通过，必须提供测试或对比报告证据路径。
+const REPORT_REQUIRED_GATE_NAMES = new Set([
+    "playwright-e2e-validation",
+    "storybook-figma-validation"
+]);
 // 根据工作区根目录和安全名称计算绝对产物根路径。
 function resolveArtifactRoot(workspaceRoot, safeBranchName) {
     return path.join(workspaceRoot, "docs", "feature", safeBranchName);
@@ -204,7 +215,6 @@ function isCompletedGateStatus(status) {
 // 汇总 COMPLETED 终态阻断项，避免交付报告和工具响应规则分叉。
 function collectCompletedBlockers(state) {
     const blockers = [];
-    const hasBranchAssessmentGate = state.qualityGates.some((gate) => gate.name === "branch-change-test-assessment");
     if (state.approvals.design?.approved !== true) {
         blockers.push("需求方案审批未完成。");
     }
@@ -214,8 +224,18 @@ function collectCompletedBlockers(state) {
     if (state.qualityGates.length === 0) {
         blockers.push("尚未记录任何质量门结果。");
     }
-    if (!hasBranchAssessmentGate) {
-        blockers.push("尚未记录 branch-change-test-assessment 整分支评估质量门。");
+    for (const gateName of REQUIRED_COMPLETION_GATE_NAMES) {
+        const gate = state.qualityGates.find((candidate) => candidate.name === gateName);
+        if (!gate) {
+            blockers.push(`尚未记录 ${gateName} 质量门。`);
+            continue;
+        }
+        if (gate.status === "PASSED" && REPORT_REQUIRED_GATE_NAMES.has(gate.name) && !gate.evidencePath?.trim()) {
+            blockers.push(`${gate.name} 已执行但缺少测试报告证据路径。`);
+        }
+        if (gate.status === "NOT_APPLICABLE" && !gate.summary.trim()) {
+            blockers.push(`${gate.name} 未执行时必须说明原因。`);
+        }
     }
     for (const gate of state.qualityGates) {
         if (!isCompletedGateStatus(gate.status)) {

@@ -108,7 +108,7 @@ describe("front-dev-flow framework fixtures", () => {
       assert.equal(status.structuredContent.approvals.planApproved, true);
       assert.deepEqual(status.structuredContent.blockers, []);
 
-      for (const gateName of ["tdd", "quality-scripts", "branch-change-test-assessment"]) {
+      for (const gateName of ["tdd", "quality-scripts", "branch-change-test-assessment", "playwright-e2e-validation"]) {
         recordQualityGate({
           workspaceRoot,
           safeBranchName,
@@ -118,6 +118,13 @@ describe("front-dev-flow framework fixtures", () => {
           evidencePath: `evidence/${gateName}.log`
         });
       }
+      recordQualityGate({
+        workspaceRoot,
+        safeBranchName,
+        gateName: "storybook-figma-validation",
+        status: "NOT_APPLICABLE",
+        summary: `${fixture.expectedFramework} fixture 没有 Figma 或 UI 真相源，不执行 Storybook 对比`
+      });
       recordReviewFinding({
         workspaceRoot,
         safeBranchName,
@@ -152,6 +159,8 @@ describe("front-dev-flow framework fixtures", () => {
       assert.equal(finalized.structuredContent.terminalState, "COMPLETED");
       assert.match(report, /终态：COMPLETED/);
       assert.match(report, /branch-change-test-assessment/);
+      assert.match(report, /playwright-e2e-validation/);
+      assert.match(report, /storybook-figma-validation/);
       assert.match(report, /### 改动范围/);
       assert.match(report, /### 测试用例/);
     });

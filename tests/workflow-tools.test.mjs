@@ -232,6 +232,8 @@ describe("front-dev-flow workflow tools", () => {
     assert.equal(rejected.structuredContent.terminalState, "BLOCKED");
     assert.match(rejected.structuredContent.blockers.join("\n"), /CR-1/);
     assert.match(rejected.structuredContent.blockers.join("\n"), /branch-change-test-assessment/);
+    assert.match(rejected.structuredContent.blockers.join("\n"), /playwright-e2e-validation/);
+    assert.match(rejected.structuredContent.blockers.join("\n"), /storybook-figma-validation/);
     assert.match(rejected.structuredContent.blockers.join("\n"), /整分支评估详情/);
     assert.equal(stateAfterReject.terminalState, undefined);
 
@@ -246,10 +248,53 @@ describe("front-dev-flow workflow tools", () => {
     recordQualityGate({
       workspaceRoot,
       safeBranchName,
+      gateName: "playwright-e2e-validation",
+      status: "PASSED",
+      summary: "E2E 测试通过但缺少报告证据"
+    });
+    recordQualityGate({
+      workspaceRoot,
+      safeBranchName,
+      gateName: "storybook-figma-validation",
+      status: "NOT_APPLICABLE",
+      summary: "无 Figma 或 UI 真相源，本次不执行 Storybook 对比"
+    });
+    recordQualityGate({
+      workspaceRoot,
+      safeBranchName,
       gateName: "branch-change-test-assessment",
       status: "PASSED",
       summary: "整分支评估通过",
       evidencePath: "evidence/branch-change-test-assessment.md"
+    });
+
+    const missingE2EReport = finalizeDelivery({
+      workspaceRoot,
+      safeBranchName,
+      requestedState: "COMPLETED",
+      summary: "缺少 E2E 报告证据",
+      branchAssessment: {
+        changeBackground: "修复终态门禁报告缺少审计信息的问题。",
+        changeScope: "生产代码仅调整交付报告生成逻辑，测试覆盖终态裁决。",
+        impactScope: "影响 finalizeDelivery 生成的 delivery-report.md，不影响业务仓库运行时代码。",
+        testRecommendation: "建议测试：该改动影响交付终态判定和报告内容，需要执行 workflow 工具单测。",
+        testCases: [
+          "类型：单元；目的：E2E 已执行但缺少报告证据时拒绝 COMPLETED；前置条件：playwright-e2e-validation 状态为 PASSED；步骤：调用 finalizeDelivery；预期：返回 BLOCKED。"
+        ]
+      },
+      userConfirmedTerminalState: true
+    });
+
+    assert.equal(missingE2EReport.structuredContent.accepted, false);
+    assert.match(missingE2EReport.structuredContent.blockers.join("\n"), /playwright-e2e-validation 已执行但缺少测试报告证据路径/);
+
+    recordQualityGate({
+      workspaceRoot,
+      safeBranchName,
+      gateName: "playwright-e2e-validation",
+      status: "PASSED",
+      summary: "E2E 测试通过并输出报告",
+      evidencePath: "evidence/playwright-e2e-validation.md"
     });
 
     const accepted = finalizeDelivery({
@@ -279,6 +324,10 @@ describe("front-dev-flow workflow tools", () => {
     assert.match(report, /终态：COMPLETED/);
     assert.match(report, /unit-tests/);
     assert.match(report, /CR-1/);
+    assert.match(report, /playwright-e2e-validation/);
+    assert.match(report, /evidence\/playwright-e2e-validation\.md/);
+    assert.match(report, /storybook-figma-validation/);
+    assert.match(report, /无 Figma 或 UI 真相源/);
     assert.match(report, /## 整分支评估/);
     assert.match(report, /### 改动范围/);
     assert.match(report, /### 是否建议测试/);
