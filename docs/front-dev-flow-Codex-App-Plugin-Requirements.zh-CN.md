@@ -1,21 +1,21 @@
-# TT Flow v2 Codex App Plugin 需求文档
+# front-dev-flow Codex App Plugin 需求文档
 
 ## 1. 文档定位
 
 | 项目 | 内容 |
 |---|---|
-| 产品名称 | TT Flow |
+| 产品名称 | front-dev-flow |
 | Plugin 标识 | `front-dev-flow` |
 | 主 Skill | `front-dev-flow` |
 | Skill 命名空间 | `$front-dev-flow:*` |
-| 目标版本 | v2.0 |
+| 目标版本 | v1.0 |
 | 目标载体 | Codex App Plugin（Skills + 内置 MCP + Plugin UI） |
 | 核心运行时 | Node.js + TypeScript |
 | UI 兼容策略 | MCP Apps Plugin UI；不支持 UI 的载体提供等价 Markdown 流程 |
 | 文档状态 | 已纳入 Plugin UI、统一产物目录与体验优化需求 |
-| 需求来源 | 《TT Flow v2 Codex 插件设计规格》 |
+| 需求来源 | 《front-dev-flow Codex 插件设计规格》 |
 
-旧 Plugin/Skill 前缀 `tt-flow` 停止使用。所有限定调用统一使用 `$front-dev-flow:<skill-name>`；主 Skill 的完整限定名称为 `$front-dev-flow:front-dev-flow`。实现、测试、文档、默认提示词和安装验证不得混用新旧命名空间。
+所有限定调用统一使用 `$front-dev-flow:<skill-name>`；主 Skill 的完整限定名称为 `$front-dev-flow:front-dev-flow`。实现、测试、文档、默认提示词和安装验证都只使用 `$front-dev-flow:*` 命名空间。
 
 本文只定义产品要解决的问题、能力范围、核心流程、功能要求、质量门和验收标准，作为后续产品评审、技术设计和实施计划的需求基线。
 
@@ -32,7 +32,7 @@
 - 任务完成后缺少可复核的测试证据、改动说明和风险说明。
 - Codex 可能误操作 Git、覆盖用户已有改动或产生未获授权的外部副作用。
 
-TT Flow 需要把前端开发任务组织成一套可审批、可执行、可验证、可恢复和可审计的标准交付流程。
+front-dev-flow 需要把前端开发任务组织成一套可审批、可执行、可验证、可恢复和可审计的标准交付流程。
 
 ## 3. 产品目标
 
@@ -137,7 +137,7 @@ TT Flow 需要把前端开发任务组织成一套可审批、可执行、可验
 
 ## 6. Plugin 能力组成
 
-OpenAI 的 Plugin 是可安装的能力包，可以包含 Skills、MCP/连接器和 UI 资源；Skill 用于描述可重复工作流，MCP 用于提供结构化数据、受控操作和可选 UI。TT Flow v2 以 Skills 为工作流主层，以随 Plugin 交付的轻量 MCP 为 UI 与受控交互层；不建设长期运行的远程控制平面。
+OpenAI 的 Plugin 是可安装的能力包，可以包含 Skills、MCP/连接器和 UI 资源；Skill 用于描述可重复工作流，MCP 用于提供结构化数据、受控操作和可选 UI。front-dev-flow 以 Skills 为工作流主层，以随 Plugin 交付的轻量 MCP 为 UI 与受控交互层；不建设长期运行的远程控制平面。
 
 ### 6.1 用户可调用的 Skills
 
@@ -157,7 +157,7 @@ OpenAI 的 Plugin 是可安装的能力包，可以包含 Skills、MCP/连接器
 
 ### 6.2 内置方法论能力
 
-Plugin 应整合以下可重复工作流，并按 TT Flow 的审批、权限和证据规则进行适配：
+Plugin 应整合以下可重复工作流，并按 front-dev-flow 的审批、权限和证据规则进行适配：
 
 - 需求头脑风暴与澄清。
 - 实施计划编写。
@@ -189,7 +189,7 @@ Plugin 应整合以下可重复工作流，并按 TT Flow 的审批、权限和�
 - Plugin 制品必须包含每个开源 Skill 可独立运行所需的 `SKILL.md`，以及被其引用的必要参考资料、脚本、模板和资产；不得只保留名称、链接或远程占位符。
 - Plugin 运行不得依赖用户已经安装的同名全局 Skill、个人 Skill、其他 Plugin 中的 Skill，也不得在运行时联网下载、替换或补齐开源 Skill。
 - 所有内置 Skill 必须通过 `$front-dev-flow:<skill-name>` 限定名称调用。即使环境中存在同名 Skill，限定调用也必须稳定解析到当前已安装 Plugin 的内置副本。
-- 每个开源 Skill 都必须在制品清单中记录上游项目、来源地址、许可证、固定版本或提交、内容校验值、内置文件清单和 TT Flow 修改摘要。
+- 每个开源 Skill 都必须在制品清单中记录上游项目、来源地址、许可证、固定版本或提交、内容校验值、内置文件清单和 front-dev-flow 修改摘要。
 - 开源适配不得删除上游要求保留的许可证或版权声明，也不得把受专有条款约束的材料混入并标记为开源。
 - 上游更新只能通过新的 Plugin 版本引入；发布前必须完成许可证、安全、行为差异和路由影响审查，并重新执行对应能力回归与安装态验证。
 
@@ -197,12 +197,12 @@ Plugin 应整合以下可重复工作流，并按 TT Flow 的审批、权限和�
 
 | Skill | 建设方式 | 优先来源 | Plugin 交付方式 | 开源/条款说明 |
 |---|---|---|---|---|
-| `front-dev-flow` | **自研新生成** | 无完整上游 Skill | 随 Plugin 自研内置 | TT Flow 自研；负责总编排、审批、状态、权限、证据和交付 |
+| `front-dev-flow` | **自研新生成** | 无完整上游 Skill | 随 Plugin 自研内置 | front-dev-flow 自研；负责总编排、审批、状态、权限、证据和交付 |
 | `figma-implement-design` | **开源适配** | OpenDesign `figma-implement-design` | **随 Plugin 强制内置** | OpenDesign 开源能力作为基础；固定版本并保留其许可证与修改记录 |
 | `playwright-e2e-validation` | **开源适配** | Microsoft Playwright CLI Skill | **随 Plugin 强制内置** | 基于官方开源工作流适配；目标仓库仍使用自身锁定的 Playwright 工具链 |
 | `storybook-figma-validation` | **自研新生成** | Storybook、test-runner 等开源项目仅作能力参考 | 随 Plugin 自研内置 | 目前没有覆盖本产品完整视觉门禁的单一上游 Skill；必须标记为自研，而不是开源 Skill |
-| `branch-change-test-assessment` | **自研新生成** | Git 与测试工具文档仅作参考 | 随 Plugin 自研内置 | 面向 TT Flow 分支范围、风险分级和测试映射的专用工作流 |
-| `brainstorming` | **开源适配** | Superpowers | **随 Plugin 强制内置** | 保留 MIT 许可证、上游来源和 TT Flow 适配说明 |
+| `branch-change-test-assessment` | **自研新生成** | Git 与测试工具文档仅作参考 | 随 Plugin 自研内置 | 面向 front-dev-flow 分支范围、风险分级和测试映射的专用工作流 |
+| `brainstorming` | **开源适配** | Superpowers | **随 Plugin 强制内置** | 保留 MIT 许可证、上游来源和 front-dev-flow 适配说明 |
 | `writing-plans` | **开源适配** | Superpowers | **随 Plugin 强制内置** | 同上 |
 | `test-driven-development` | **开源适配** | Superpowers | **随 Plugin 强制内置** | 同上 |
 | `systematic-debugging` | **开源适配** | Superpowers | **随 Plugin 强制内置** | 同上 |
@@ -221,7 +221,7 @@ Figma 官方工作流、设计规范或使用条款可以作为补充参考，�
 - 开源 Skill 缺少关键安全、审批、权限或证据能力，且适配成本高于自研。
 - 开源 Skill 的触发边界过宽，无法在不破坏其原始能力的情况下可靠适配。
 
-Skill 对外名称以本节清单为准。任何原以 `tt-flow` 或 `tt-flow-` 开头的名称，必须等位替换为 `front-dev-flow` 或 `front-dev-flow-`；后续新增且不在本清单中的内部自研辅助 Skill 默认采用 `front-dev-flow-` 前缀。开源适配 Skill 可以保留上游语义名称，但所有 Skill 的限定调用都必须位于 `$front-dev-flow:*` 命名空间中。
+Skill 对外名称以本节清单为准。所有 Skill 的限定调用都必须位于 `$front-dev-flow:*` 命名空间中；后续新增的内部自研辅助 Skill 默认采用 `front-dev-flow-` 前缀。开源适配 Skill 可以保留上游语义名称，但限定调用仍必须位于 `$front-dev-flow:*` 命名空间中。
 
 #### 体验功能的承载方式
 
@@ -238,7 +238,7 @@ Skill 对外名称以本节清单为准。任何原以 `tt-flow` 或 `tt-flow-` 
 | 一页式交付摘要 | 主 Skill 报告流程 + 交付卡片 | 否 |
 | 产物目录浏览 | 主 Skill 产物契约 + Plugin UI 全屏视图 | 否 |
 
-v2.0 不为上述体验功能额外拆分 Skill。只有真实使用和路由评估证明某项能力具有独立、稳定且可复用的用户目标时，才允许在后续版本提议拆分，并重新经过需求与命名评审。
+v1.0 不为上述体验功能额外拆分 Skill。只有真实使用和路由评估证明某项能力具有独立、稳定且可复用的用户目标时，才允许在后续版本提议拆分，并重新经过需求与命名评审。
 
 ### 6.4 Plugin UI 与核心运行时
 
@@ -281,7 +281,7 @@ flowchart TD
 #### 展示与交互规则
 
 - 默认使用 Inline 卡片，只在阶段总览、详细产物浏览等确实需要更多空间的场景进入 Fullscreen。
-- v2.0 不使用 Carousel 或 PiP；不得为了展示更多内容而在卡片中加入多层导航、标签页或嵌套滚动。
+- v1.0 不使用 Carousel 或 PiP；不得为了展示更多内容而在卡片中加入多层导航、标签页或嵌套滚动。
 - Inline 卡片最多提供一个主操作和一个次操作；所有有副作用的动作必须明确说明影响，并沿用主流程审批和授权规则。
 - Plugin UI 使用宿主系统字体、颜色、间距和可访问组件，满足 WCAG AA；品牌色只用于有限强调，不覆盖宿主基础样式。
 - UI 必须支持加载、空数据、部分数据、过期、权限不足、工具失败和宿主不支持 UI 等状态，不得以空白卡片代替错误说明。
@@ -573,7 +573,7 @@ P0、P1、P2 必须修复并重新验证。修复如果需要改变需求方案�
 - Plugin 只允许 Git 只读查询，例如 `status`、`diff`、`log`、`show` 和 `merge-base`。
 - 禁止执行任何改变 Git 索引、引用、工作区或远端状态的操作，包括 add、commit、branch、checkout/switch、stash、reset、restore、clean、rm、mv、fetch、pull、push、merge、rebase、cherry-pick、revert、tag 和 worktree。
 - Plugin 不得自行回滚用户或其他智能体的修改。
-- 这里的限制是 TT Flow 受控流程中的行为约束，不宣称提供操作系统级、不可绕过的安全隔离。
+- 这里的限制是 front-dev-flow 受控流程中的行为约束，不宣称提供操作系统级、不可绕过的安全隔离。
 
 ### FR-14 凭证与外部副作用
 
@@ -677,7 +677,7 @@ P0、P1、P2 必须修复并重新验证。修复如果需要改变需求方案�
 - 健康检查必须一次性汇总 Git 仓库、具名分支、目标应用、工作区、包管理器、锁文件、测试、Storybook、Playwright、Figma、浏览器、多智能体和必要权限的状态。
 - 检查结果按“可用、缺失、冲突、需要用户决定”分类，并为每个问题提供具体恢复动作。
 - 健康检查默认只读，不初始化任务目录、不修改仓库、不安装依赖、不启动服务，也不产生外部副作用。
-- `doctor` 在 v2.0 作为 `front-dev-flow` 主 Skill 的只读子流程，不新增独立 Skill。
+- `doctor` 在 v1.0 作为 `front-dev-flow` 主 Skill 的只读子流程，不新增独立 Skill。
 
 ### FR-21 阻断优先澄清与交互视图
 
@@ -863,7 +863,7 @@ Plugin 不得只输出内部错误码、证据路径或“请处理后重试”�
 
 ## 11. 发布验收标准
 
-TT Flow v2 只有满足以下全部条件，才可作为可交付的 Codex App Plugin：
+front-dev-flow 只有满足以下全部条件，才可作为可交付的 Codex App Plugin：
 
 1. 可在 Codex App 中本地安装、发现、启用并在新任务中正确加载。
 2. 五个功能 Skill 和内置方法论 Skill 均可通过 `$front-dev-flow:*` 限定名称正确路由，且不会解析到环境中的同名外部 Skill。
