@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "front-dev-flow": {
+      "command": "node",
+      "args": [
+        "./dist/server/src/index.js"
+      ]
+    }
+  }
+}

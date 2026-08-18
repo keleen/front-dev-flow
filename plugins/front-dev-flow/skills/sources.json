@@ -1,0 +1,118 @@
+{
+  "plugin": "front-dev-flow",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "skill": "front-dev-flow",
+      "sourceType": "self-authored",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 自研主编排 Skill，覆盖双审批、TDD、独立验收、分支评估、MCP 工具和交付证据。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:eb22785e97866e6a371abb9dc7bd115e5fb7c47d910a8425e05edf49d15cd063"
+    },
+    {
+      "skill": "figma-implement-design",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT-compatible source review required before public release",
+      "modificationSummary": "front-dev-flow 适配版 Figma 实现 Skill，约束 Figma 读取优先级、双审批、figma.md 和视觉验收交接。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:ca88ea264adde6331ba1b0f335f657a56f0a2ccac4632dfc9ebc228bf9a15fb6"
+    },
+    {
+      "skill": "playwright-e2e-validation",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT-compatible source review required before public release",
+      "modificationSummary": "front-dev-flow 适配版 Playwright E2E Skill，约束独立验收、有效性证明、浏览器范围和脱敏证据。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:a03c4abd322c6328d59388dbdc715e446740fde6e03e2fa5ba020b54c87aac75"
+    },
+    {
+      "skill": "storybook-figma-validation",
+      "sourceType": "self-authored",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 自研视觉门禁 Skill，适配三种模式、figma-validation.md、0.1% 截图容差和 WAITING_USER 裁决。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:8cc209446e13a3134eea2896254ef66b0397f10607c0ae6fe95f5d7d251d0649"
+    },
+    {
+      "skill": "branch-change-test-assessment",
+      "sourceType": "self-authored",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 自研分支评估 Skill，适配任务开始前已有改动、P0/P1/P2、统一产物目录和受托执行模式。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:05badd0246bfac7dc33d9c4d6fa54dc96af7e1be965f85aab1b056fda41a98c1"
+    },
+    {
+      "skill": "brainstorming",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版需求澄清 Skill，约束中文沟通、阻断优先提问、requirements.md 和 design.md。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:591fe1ad64541cb8116e762e8113b979cb18ef1f3226d441358b7fb56c65f7b4"
+    },
+    {
+      "skill": "writing-plans",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版计划 Skill，约束 implementation-plan.md、test-case.md 和第二次审批包。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:74e3ea539d709bacc39a5a56f1a90fc878c9bf73d3ddf250527996920798287f"
+    },
+    {
+      "skill": "test-driven-development",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版 TDD Skill，约束 RED/GREEN 证据写入 docs/feature 产物目录。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:d67259a6f046395855d70623d3c299e7160ab632d8bab058afa5259e84b731b7"
+    },
+    {
+      "skill": "systematic-debugging",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版调试 Skill，约束根因验证、审批边界和 WAITING_USER 条件。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:a3a1e42cb7c57ca34aa21b2ce7568570d9e958f9e2c7efe29ce1e6154b5590d7"
+    },
+    {
+      "skill": "dispatching-parallel-agents",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版并行派发 Skill，约束文件、端口、服务、浏览器和证据目录不重叠。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:739f3f93d3c9a317f00303d81ea3f768a1cef8eddd92dcfb2225f12ef6576e89"
+    },
+    {
+      "skill": "subagent-driven-development",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版子智能体实施 Skill，约束角色隔离、任务契约和执行者状态。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:c6e19953f5514917c469d3b58b87c30977c88bfaec9fb0e40b2aa61c19401cf1"
+    },
+    {
+      "skill": "requesting-code-review",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版代码审查发起 Skill，约束 P0/P1/P2/P3 分级和独立审查范围。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:5c9f08d8034387cd34371e8a4c03aa5b39c750d2cb87e71a22fe7e2b615aa0bb"
+    },
+    {
+      "skill": "receiving-code-review",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版审查意见处理 Skill，约束意见核实、P0/P1/P2 修复和审批回退。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:1feccc9b1e114e08dd5a377a6656905e761189de9fecaa6317c0fbdacc5292fb"
+    },
+    {
+      "skill": "verification-before-completion",
+      "sourceType": "adapted-open-workflow",
+      "license": "MIT",
+      "modificationSummary": "front-dev-flow 适配版完成前验证 Skill，约束 COMPLETED、VISUAL_ACCEPTED 和插件可安装声明的证据核验。",
+      "files": ["SKILL.md"],
+      "checksum": "sha256:55d53c516bc7142399b11dda6e6d36a3375107a1fbceb6016c7a4defb1fe097b"
+    }
+  ]
+}

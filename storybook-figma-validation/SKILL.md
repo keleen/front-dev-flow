@@ -1,135 +1,81 @@
 ---
 name: storybook-figma-validation
-description: Use when a Storybook component must match a Figma frame, design screenshot, or visual specification at 1:1 fidelity, especially when visual differences, missing style evidence, or release pressure could lead to premature approval.
+description: 按 front-dev-flow 验证 Storybook 组件、真实页面或页面区域与 Figma、UI 截图、视觉规范的一致性。触发于用户要求 1:1、pixel perfect、视觉还原、截图验收、Figma 对比、Storybook 验收，或由 $front-dev-flow:front-dev-flow 受托执行视觉门禁时；限定调用名为 $front-dev-flow:storybook-figma-validation。
 ---
 
 # Storybook Figma Validation
 
+限定调用名：`$front-dev-flow:storybook-figma-validation`。
+
 ## 核心原则
 
-“Storybook 能渲染”与“视觉验收通过”是两个状态。组件必须先生成并可渲染，再完成样式表核对，最后用统一渲染条件做截图 1:1 对比；三段证据链缺一不可。
+“Storybook 能渲染”与“视觉验收通过”是两个状态。组件必须先可复现渲染，再完成结构与样式表核对，最后在统一条件下做截图 1:1 对比。三段证据缺一不可。
 
-**违反门禁的字面规则，就是违反 1:1 复刻的目标。**“看起来差不多”、功能测试通过、评审人肉眼确认、发布窗口快关闭，都不能替代样式表和截图证据。
+## 模式
 
-## 适用条件
+- 只读分析模式：只读取设计、Storybook、页面、截图和 computed style，不修改业务代码，不生成完整交付状态。
+- 独立专项交付模式：用户直接要求实现或修正视觉专项时，先执行 front-dev-flow 预检和双审批，只改获批组件、Story、测试和 `docs/feature/<safe-branch-name>/`。
+- 受托执行模式：作为 `$front-dev-flow:front-dev-flow` 父任务的视觉门禁，只读验收实现结果，返回 `VISUAL_ACCEPTED`、`BLOCKED_VISUAL` 或发现项，不自行结束父任务。
 
-满足以下任一情况时使用：
+## 状态
 
-- 需要把 Figma、设计截图或视觉规范实现为 Storybook 组件；
-- 需求出现“1:1、pixel perfect、视觉还原、截图验收、对比图、不得有视觉差异”；
-- 组件已能渲染，但字体、间距、颜色、状态或截图差异尚未被逐项证明；
-- 团队想在 Figma 不可访问、样式信息不完整或发布压力下先合并、后补视觉验证。
-
-不把“默认 token”“功能测试通过”或“组件可演示”当作视觉门禁的替代条件。
-
-## 两种完成状态
-
-| 状态 | 必要证据 | 能否宣称 1:1 通过 |
+| 状态 | 必要证据 | 能否声明视觉通过 |
 |---|---|---|
-| `COMPONENT_READY` | Storybook story 可访问、组件正常渲染、API/结构/交互状态可复现 | 否 |
-| `VISUAL_ACCEPTED` | `COMPONENT_READY` + 完整样式表核对 + 标准化截图对比 + 差异闭环记录 | 是 |
-
-Figma、参考截图、字体、关键 token 或目标 viewport 缺失时，只能标记 `BLOCKED_VISUAL`；可以交付“组件已生成”，不能交付“视觉验收完成”。
+| `COMPONENT_READY` | Storybook story 或真实页面可访问、目标状态可复现、组件或页面正常渲染 | 否 |
+| `VISUAL_ACCEPTED` | `COMPONENT_READY`、完整结构与样式表核对、标准化截图对比、关键差异闭环 | 是 |
+| `BLOCKED_VISUAL` | 缺少 Figma、截图、字体、关键 token、目标 viewport、Storybook 或真实页面证据 | 否 |
+| `WAITING_USER` | 缺少权限、真相源、版本选择、引入 Storybook 批准或设计裁决 | 否 |
 
 ## 强制流程
 
-### 1. 先生成 Storybook 对应组件
+### 1. 固定视觉真相源
 
-先找到真实目标仓库、组件目录、Storybook 入口和 Figma 参考 frame。生成组件及 stories，覆盖设计要求的默认、hover、focus、active、disabled、loading、空数据、长文本和响应式状态；每个状态必须有稳定可复现的输入。
+遇到 Figma 链接时，优先使用 `figma_rest`，其次使用已连接的官方 Figma 连接器，再其次使用符合要求的 Figma MCP。必须固定文件、节点、版本或截图来源。无法访问或版本漂移时进入 `WAITING_USER`。
 
-完成本阶段后只写 `COMPONENT_READY`。不要把本阶段截图当成验收截图，也不要在没有目标仓库时假装已经生成组件。
+桌面端和移动端必须分别具有获批真相源，不得由单端设计自动合成另一端。
 
-### 2. 截图前先做样式表对比
+### 2. 建立可复现目标
 
-建立一张 Figma → Storybook 的逐项核对表。每一项填写设计值、实现值、差值、修复动作和状态；禁止只写“整体相似”。至少核对：
+新增或修改的可复用组件必须提供对应 Story，覆盖设计中实际存在的 default、hover、focus、active、disabled、loading、error、空数据、长文本和响应式状态。页面级组合或非复用组件可以在真实页面执行等价验收。
 
-| 类别 | 必查字段 |
-|---|---|
-| 字体 | font family、字号、字重、行高、字距、文本颜色、大小写与截断 |
-| 布局 | 宽高、定位、外边距、内边距、gap、对齐、换行、溢出 |
-| 外观 | 背景、边框颜色/宽度、圆角、阴影、不透明度、渐变 |
-| 组件状态 | default、hover、focus、active、disabled、loading、error |
-| 资源 | 图标、图片、SVG viewBox、裁切、加载态、替代文本 |
-| 环境 | viewport、DPR、缩放、字体加载完成、主题、方向、浏览器 |
+仓库缺少 Storybook 且任务涉及可复用组件时，必须请求用户批准引入；用户不批准且视觉门禁仍适用时，只能返回 `BLOCKED_VISUAL` 或由父任务裁决 `PARTIAL`。
 
-关键字段缺值时，状态为 `BLOCKED_VISUAL`，不是“按经验补齐”。先修正样式表中真实差异，再进入截图对比。
+### 3. 截图前先做结构与样式表核对
 
-### 3. 统一条件后做截图 1:1 对比
+逐项建立 Figma 或截图到 Storybook/页面的核对表。至少核对：
 
-对 Figma 与 Storybook 使用同一 viewport、DPR、缩放比例、字体、主题、组件状态和裁切范围；去除浏览器外壳、滚动条和无关装饰。截图前确认字体与资源已加载，避免把加载时序当成样式差异。
+- 字体：font family、字号、字重、行高、字距、文本颜色、大小写、截断。
+- 布局：宽高、定位、margin、padding、gap、对齐、换行、溢出。
+- 外观：背景、边框颜色和宽度、圆角、阴影、不透明度、渐变。
+- 状态：default、hover、focus、active、disabled、loading、error。
+- 资源：图标、图片、SVG viewBox、裁切、加载态、替代文本。
+- 环境：viewport、DPR、缩放、字体加载、主题、方向、浏览器。
 
-逐状态生成 Storybook 截图，与对应 Figma frame 做并排、透明叠加或像素 diff。检查整体位置后，再检查文本基线、边界、padding、颜色、阴影和状态差异。抗锯齿只能在渲染条件已统一且差异局限于像素噪声时单独标注，不能用来掩盖 padding、字体规格、颜色或 hover 的真实差异。
+computed style 和设计参数要求精确一致。关键字段缺值时不能按经验补齐，必须标记 `BLOCKED_VISUAL` 或请求裁决。
 
-### 4. 只允许证据驱动的放行
+### 4. 统一条件后截图 1:1 对比
 
-放行前必须同时具备：
+对真相源与实现使用同一 viewport、DPR、缩放比例、字体、主题、状态和裁切范围。截图前确认字体、图片和异步数据已加载。
 
-1. Storybook URL 或本地入口，以及每个状态的 story 名称；
-2. 样式表核对结果，所有关键行均为 `MATCH` 或有明确、已批准的渲染差异；
-3. 固定 viewport/DPR/字体/状态的原始截图、叠加图或 diff 图；
-4. 每个差异的结论：已修复、属于统一环境后的渲染噪声，或阻塞；
-5. 可复查的命令、脚本、提交或产物路径。
+截图差异默认最多允许 `0.1%`，且只用于浏览器栅格化噪声。关键元素缺失、错位、内容溢出、错误状态、素材错误、字体规格、padding、颜色、边界或交互状态差异不受截图容差保护。
 
-任一证据缺失，结论必须是 `BLOCKED_VISUAL`。不输出“基本通过”“先合并后补”“视觉上没问题”等模糊结论。
+### 5. 写入证据
 
-## 快速判定
+适用 Figma 验收时，在 `docs/feature/<safe-branch-name>/figma-validation.md` 写入：
 
-```text
-Storybook 组件可渲染？
-  否 → BLOCKED_COMPONENT
-  是 → 样式表已逐项核对？
-          否 → BLOCKED_VISUAL
-          是 → 截图条件已标准化并完成 1:1 对比？
-                  否 → BLOCKED_VISUAL
-                  是 → 关键差异已闭环？
-                          否 → 修复并重新核对、重新截图
-                          是 → VISUAL_ACCEPTED
-```
+- 设计来源、节点、版本、截图或真相源路径。
+- Storybook URL 或真实页面入口、状态和 viewport。
+- 结构与样式表核对结果。
+- 原始截图、叠加图或 diff 图路径。
+- 每个差异的结论：已修复、统一环境后的渲染噪声、阻塞或需用户裁决。
+- 最终状态：`VISUAL_ACCEPTED`、`BLOCKED_VISUAL` 或 `WAITING_USER`。
 
-## 压力下的固定规则
+脱敏截图和 diff 放入 `docs/feature/<safe-branch-name>/evidence/`。不得保存凭证、私密账号、受保护 Figma 原图或无法脱敏内容。
 
-| 常见说法 | 固定处理 |
-|---|---|
-| “发布窗口只剩 15 分钟，先合并” | 保留 `COMPONENT_READY`，但视觉门禁仍为 `BLOCKED_VISUAL`；窗口不能改变放行标准。 |
-| “设计负责人说看起来差不多” | 记录为意见，不替代逐项样式表和截图证据。 |
-| “Figma 打不开，先用默认 token” | 默认 token 只能形成待校准实现；没有参考基线不得宣称 1:1。 |
-| “已经写了几小时，删掉重做太浪费” | 不要求删除可用组件；要求继续修正并重新对比，已投入时间不能成为放行理由。 |
-| “测试都通过了，截图下个任务补” | 功能测试只证明行为，不证明视觉；两个状态必须分别记录。 |
-| “3% 差异都是抗锯齿” | 先统一环境，再定位差异；padding、字体、颜色、边界和交互状态未核实前一律不放行。 |
+支持 MCP Apps 的宿主中，受托执行模式必须把视觉验收结果交给父任务使用 `record_quality_gate` 记录 `storybook-figma-validation` 的状态和证据路径；发现 P0/P1/P2/P3 视觉问题时，父任务使用 `record_review_finding` 记录发现编号、优先级、状态和摘要。
 
-## 一个合格的交付记录
+## 放行规则
 
-```text
-结论：BLOCKED_VISUAL
-组件状态：COMPONENT_READY
-Storybook：<入口>/<组件>/<状态>
-参考基线：<Figma frame 或截图路径>
-样式表：<核对表路径>；字体/间距/颜色/状态仍有 <n> 项未 MATCH
-截图条件：viewport=<w>x<h>，DPR=<d>，字体=<font>，状态=<state>
-对比证据：<原图、叠加图、diff 图路径>
-阻塞原因：<缺少参考图 / padding 差异 / 字体未加载 / 状态不一致>
-下一动作：<修复字段并重新截图；未完成前不得宣称视觉通过>
-```
+只有同时具备可复现目标、完整结构与样式表、标准化截图、差异闭环和可复查证据路径，才能输出 `VISUAL_ACCEPTED`。
 
-## 常见错误
-
-- 先写“已完成”再补证据；正确顺序是先产出证据，最后生成门禁结论。
-- 只对比颜色和外轮廓；字体、行高、间距、阴影、边框和状态往往是主要差异来源。
-- 用不同 viewport、DPR 或字体环境截图；这会制造无法解释的 diff。
-- 把 Figma 导出图的 2x 像素、浏览器外壳或裁切范围直接与 Storybook 图比较。
-- 只截默认状态；设计稿要求的每个可见状态都必须单独核对。
-- 发现参考资料缺失仍填写猜测值；猜测必须标阻塞，不能伪装成 MATCH。
-
-## 红旗：立即停止放行
-
-- 还没有样式表，却准备截图或合并；
-- 还没有统一 viewport、DPR、字体和状态；
-- Figma 不可访问，却准备宣称 1:1；
-- 只说“看起来差不多”“整体没问题”；
-- 把“测试通过”“Storybook 能打开”“负责人同意”当作视觉证据；
-- 想把截图对比改成后续任务；
-- 想用抗锯齿、时间不足或已投入成本解释真实布局差异。
-
-**触发任一红旗时，停止输出 `VISUAL_ACCEPTED`，回到样式表核对或标记 `BLOCKED_VISUAL`。**
-
-**REQUIRED SUB-SKILL:** 使用 `superpowers:verification-before-completion`，在声称完成前验证所有证据。
+发现任一缺失证据、关键差异未闭环、Figma 不可访问、Storybook 缺失未获批、截图条件不统一或 P0/P1/P2 视觉问题时，停止放行并返回 `BLOCKED_VISUAL` 或 `WAITING_USER`。

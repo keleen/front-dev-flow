@@ -1,0 +1,20 @@
+{
+  "name": "front-dev-flow-local",
+  "interface": {
+    "displayName": "front-dev-flow Local"
+  },
+  "plugins": [
+    {
+      "name": "front-dev-flow",
+      "source": {
+        "source": "local",
+        "path": "./plugins/front-dev-flow"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>front-dev-flow</title>
+    <style>
+      :root {
+        color: #111827;
+        background: #ffffff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 0;
+      }
+
+      .fd-shell {
+        display: grid;
+        gap: 16px;
+        width: min(100%, 1120px);
+        margin: 0 auto;
+        padding: 16px;
+      }
+
+      [data-view="inline-card"],
+      [data-view="fullscreen"] {
+        min-width: 0;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 16px;
+        background: #ffffff;
+      }
+
+      [data-view="fullscreen"] {
+        border-color: #9ca3af;
+      }
+
+      h1,
+      h2,
+      p {
+        overflow-wrap: anywhere;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+
+      p {
+        margin: 0 0 12px;
+      }
+
+      .fd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      button {
+        min-height: 36px;
+        max-width: 100%;
+        border: 1px solid #1f2937;
+        border-radius: 6px;
+        padding: 6px 10px;
+        color: #111827;
+        background: #ffffff;
+        font: inherit;
+        overflow-wrap: anywhere;
+      }
+
+      button:first-child {
+        color: #ffffff;
+        background: #1f2937;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color: #f9fafb;
+          background: #111827;
+        }
+
+        [data-view="inline-card"],
+        [data-view="fullscreen"] {
+          border-color: #4b5563;
+          background: #111827;
+        }
+
+        button {
+          color: #f9fafb;
+          border-color: #d1d5db;
+          background: #111827;
+        }
+
+        button:first-child {
+          color: #111827;
+          background: #f9fafb;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" aria-label="front-dev-flow workflow">
+      <main class="fd-shell">
+        <section data-view="inline-card" aria-label="任务设置">
+          <h1>front-dev-flow</h1>
+          <h2>任务设置</h2>
+          <p>确认目标应用、安全名称、当前 Git 分支和 docs/feature 产物目录后才能初始化任务。</p>
+          <div class="fd-actions">
+            <button type="button">确认并开始</button>
+            <button type="button">修改设置</button>
+          </div>
+        </section>
+        <section data-view="inline-card" aria-label="需求方案审批">
+          <h2>需求方案审批</h2>
+          <p>审批绑定当前 design.md 版本，方案实质变化后必须重新审批。</p>
+          <div class="fd-actions">
+            <button type="button">批准当前版本</button>
+            <button type="button">提出修改</button>
+          </div>
+        </section>
+        <section data-view="inline-card" aria-label="计划与用例审批">
+          <h2>计划与用例审批</h2>
+          <p>implementation-plan.md 与 test-case.md 是不可拆分审批包。</p>
+          <div class="fd-actions">
+            <button type="button">批准计划与用例</button>
+            <button type="button">提出修改</button>
+          </div>
+        </section>
+        <section data-view="fullscreen" aria-label="工作流总览">
+          <h2>工作流总览</h2>
+          <p>展示阶段、子任务、质量门、风险、阻断项、下一步和产物状态。</p>
+        </section>
+        <section data-view="inline-card" aria-label="阻断恢复">
+          <h2>阻断恢复</h2>
+          <p>说明停止原因、已完成阶段、当前安全状态和恢复路径。</p>
+          <div class="fd-actions">
+            <button type="button">查看恢复路径</button>
+            <button type="button">返回对话</button>
+          </div>
+        </section>
+        <section data-view="inline-card" aria-label="交付摘要">
+          <h2>交付摘要</h2>
+          <p>展示终态、完成度、测试、审查、真实联调、剩余风险和完整报告入口。</p>
+          <div class="fd-actions">
+            <button type="button">查看完整报告</button>
+            <button type="button">继续讨论</button>
+          </div>
+        </section>
+        <section data-view="fullscreen" aria-label="产物浏览">
+          <h2>产物浏览</h2>
+          <p>按需求与设计、计划与测试、验收与证据、交付分组展示 docs/feature 下的真实文件。</p>
+        </section>
+      </main>
+    </div>
+    <script type="module">
+      // Plugin UI 静态模板在没有打包运行时仍提供可读降级界面。
+      document.documentElement.dataset.plugin = "front-dev-flow";
+    </script>
+  </body>
+</html>

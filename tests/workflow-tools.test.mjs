@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, existsSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+// 构建产物路径用于验证 MCP 工具真实导出，而不是只做源码静态检查。
+const TOOLS_MODULE_PATH = "../plugins/front-dev-flow/dist/server/src/tools.js";
+
+// 创建隔离临时目录，避免测试污染当前仓库 docs/feature 产物。
+function createWorkspace() {
+  return mkdtempSync(path.join(tmpdir(), "front-dev-flow-workflow-"));
+}
+
+// 读取 JSON 文件并解析，用于核对落盘状态。
+function readJson(filePath) {
+  return JSON.parse(readFileSync(filePath, "utf8"));
+}
+
+describe("front-dev-flow workflow tools", () => {
+  it("runs a read-only doctor check against a real Git workspace", async () => {
+    const { runDoctor } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+
+    execFileSync("git", ["init"], { cwd: workspaceRoot, stdio: "ignore" });
+    writeFileSync(path.join(workspaceRoot, "package.json"), '{"scripts":{"test":"node --test"},"dependencies":{"vue":"3.5.0"}}\n', "utf8");
+    writeFileSync(path.join(workspaceRoot, "package-lock.json"), '{"lockfileVersion":3}\n', "utf8");
+
+    const result = runDoctor({ workspaceRoot });
+    const gitCheck = result.structuredContent.checks.find((check) => check.name === "Git 仓库");
+    const branchCheck = result.structuredContent.checks.find((check) => check.name === "具名分支");
+    const packageCheck = result.structuredContent.checks.find((check) => check.name === "包管理器");
+    const frameworkCheck = result.structuredContent.checks.find((check) => check.name === "前端框架");
+
+    assert.equal(result.structuredContent.status, "READY");
+    assert.equal(gitCheck.status, "AVAILABLE");
+    assert.match(branchCheck.recovery, /master|main/);
+    assert.equal(packageCheck.status, "AVAILABLE");
+    assert.equal(packageCheck.recovery, "npm");
+    assert.equal(frameworkCheck.status, "AVAILABLE");
+    assert.equal(frameworkCheck.recovery, "Vue");
+  });
+
+  it("initializes a unique docs/feature artifact directory with required files", async () => {
+    const { initializeTaskArtifacts } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+
+    const result = initializeTaskArtifacts({
+      workspaceRoot,
+      safeBranchName: "feature-product-list-query-forwarding",
+      currentGitBranch: "feature/dev",
+      hasFigma: true,
+      requirementSummary: "实现商品列表查询透传"
+    });
+
+    const artifactRoot = path.join(workspaceRoot, "docs/feature/feature-product-list-query-forwarding");
+
+    assert.equal(result.structuredContent.status, "INITIALIZED");
+    assert.equal(result.structuredContent.artifactRoot, "docs/feature/feature-product-list-query-forwarding");
+    for (const fileName of [
+      "requirements.md",
+      "figma.md",
+      "design.md",
+      "implementation-plan.md",
+      "test-case.md",
+      "figma-validation.md",
+      "delivery-report.md"
+    ]) {
+      assert.equal(existsSync(path.join(artifactRoot, fileName)), true, `missing ${fileName}`);
+    }
+    assert.equal(existsSync(path.join(artifactRoot, "evidence")), true);
+
+    const state = readJson(path.join(artifactRoot, "front-dev-flow-state.json"));
+    assert.equal(state.safeBranchName, "feature-product-list-query-forwarding");
+    assert.equal(state.currentGitBranch, "feature/dev");
+    assert.equal(state.approvals.design?.approved, false);
+    assert.equal(state.approvals.plan?.approved, false);
+  });
+
+  it("rejects unsafe names before writing task artifacts", async () => {
+    const { initializeTaskArtifacts } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+
+    assert.throws(
+      () =>
+        initializeTaskArtifacts({
+          workspaceRoot,
+          safeBranchName: "../feature-bad",
+          currentGitBranch: "feature/dev",
+          hasFigma: false,
+          requirementSummary: "非法路径"
+        }),
+      /不符合安全名称/
+    );
+    assert.equal(existsSync(path.join(workspaceRoot, "docs")), false);
+  });
+
+  it("records approvals against an exact document version and restores status", async () => {
+    const { getWorkflowStatus, initializeTaskArtifacts, recordApproval } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+
+    initializeTaskArtifacts({
+      workspaceRoot,
+      safeBranchName: "fix-login-empty-state",
+      currentGitBranch: "feature/dev",
+      hasFigma: false,
+      requirementSummary: "修复登录空状态"
+    });
+
+    const approval = recordApproval({
+      workspaceRoot,
+      safeBranchName: "fix-login-empty-state",
+      approvalType: "design",
+      documentPath: "design.md",
+      documentVersion: "sha256:design-v1",
+      approvedBy: "user",
+      summary: "批准需求方案 v1"
+    });
+
+    assert.equal(approval.structuredContent.approval.approved, true);
+    assert.equal(approval.structuredContent.approval.documentVersion, "sha256:design-v1");
+
+    const status = getWorkflowStatus({
+      workspaceRoot,
+      safeBranchName: "fix-login-empty-state"
+    });
+
+    assert.equal(status.structuredContent.approvals.designApproved, true);
+    assert.equal(status.structuredContent.approvals.planApproved, false);
+    assert.equal(status.structuredContent.phase, "PLANNING");
+    assert.equal(status.structuredContent.artifactRoot, "docs/feature/fix-login-empty-state");
+  });
+
+  it("lists generated artifact files from the persisted task directory", async () => {
+    const { initializeTaskArtifacts, listArtifacts } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+
+    initializeTaskArtifacts({
+      workspaceRoot,
+      safeBranchName: "docs-plugin-readme-update",
+      currentGitBranch: "feature/dev",
+      hasFigma: false,
+      requirementSummary: "更新插件说明"
+    });
+
+    const index = listArtifacts({
+      workspaceRoot,
+      safeBranchName: "docs-plugin-readme-update",
+      hasFigma: false
+    });
+    const files = index.structuredContent.groups.flatMap((group) => group.files);
+    const requirements = files.find((file) => file.path.endsWith("requirements.md"));
+    const evidence = files.find((file) => file.path.endsWith("evidence/"));
+
+    assert.equal(requirements.status, "GENERATED");
+    assert.equal(evidence.status, "GENERATED");
+  });
+
+  it("rejects COMPLETED while P0/P1/P2 review findings remain open", async () => {
+    const {
+      finalizeDelivery,
+      initializeTaskArtifacts,
+      recordApproval,
+      recordQualityGate,
+      recordReviewFinding
+    } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+    const safeBranchName = "feature-finalize-quality-gates";
+    const artifactRoot = path.join(workspaceRoot, "docs/feature", safeBranchName);
+
+    initializeTaskArtifacts({
+      workspaceRoot,
+      safeBranchName,
+      currentGitBranch: "feature/dev",
+      hasFigma: false,
+      requirementSummary: "验证终态门禁"
+    });
+    recordApproval({
+      workspaceRoot,
+      safeBranchName,
+      approvalType: "design",
+      documentPath: "design.md",
+      documentVersion: "sha256:design",
+      approvedBy: "user",
+      summary: "批准需求方案"
+    });
+    recordApproval({
+      workspaceRoot,
+      safeBranchName,
+      approvalType: "plan",
+      documentPath: "implementation-plan.md",
+      documentVersion: "sha256:plan",
+      approvedBy: "user",
+      summary: "批准计划与用例"
+    });
+    recordQualityGate({
+      workspaceRoot,
+      safeBranchName,
+      gateName: "unit-tests",
+      status: "PASSED",
+      summary: "npm test 通过",
+      evidencePath: "evidence/unit-tests.log"
+    });
+    recordReviewFinding({
+      workspaceRoot,
+      safeBranchName,
+      id: "CR-1",
+      priority: "P2",
+      status: "OPEN",
+      summary: "交付报告缺少终态证据"
+    });
+
+    const rejected = finalizeDelivery({
+      workspaceRoot,
+      safeBranchName,
+      requestedState: "COMPLETED",
+      summary: "尝试完成交付"
+    });
+    const stateAfterReject = readJson(path.join(artifactRoot, "front-dev-flow-state.json"));
+
+    assert.equal(rejected.structuredContent.accepted, false);
+    assert.equal(rejected.structuredContent.terminalState, "BLOCKED");
+    assert.match(rejected.structuredContent.blockers.join("\n"), /CR-1/);
+    assert.equal(stateAfterReject.terminalState, undefined);
+
+    recordReviewFinding({
+      workspaceRoot,
+      safeBranchName,
+      id: "CR-1",
+      priority: "P2",
+      status: "RESOLVED",
+      summary: "已补齐交付报告终态证据"
+    });
+
+    const accepted = finalizeDelivery({
+      workspaceRoot,
+      safeBranchName,
+      requestedState: "COMPLETED",
+      summary: "批准范围全部完成"
+    });
+    const stateAfterAccept = readJson(path.join(artifactRoot, "front-dev-flow-state.json"));
+    const report = readFileSync(path.join(artifactRoot, "delivery-report.md"), "utf8");
+
+    assert.equal(accepted.structuredContent.accepted, true);
+    assert.equal(accepted.structuredContent.terminalState, "COMPLETED");
+    assert.equal(stateAfterAccept.terminalState, "COMPLETED");
+    assert.equal(stateAfterAccept.phase, "FINALIZING");
+    assert.match(report, /终态：COMPLETED/);
+    assert.match(report, /unit-tests/);
+    assert.match(report, /CR-1/);
+  });
+});

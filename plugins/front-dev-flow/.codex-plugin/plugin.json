@@ -1,0 +1,35 @@
+{
+  "name": "front-dev-flow",
+  "version": "1.0.0+codex.20260818083747",
+  "description": "Codex App plugin for governed Vue, Nuxt, React, and Next.js front-end delivery.",
+  "author": {
+    "name": "front-dev-flow maintainers"
+  },
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "frontend",
+    "workflow",
+    "tdd",
+    "review"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "front-dev-flow",
+    "shortDescription": "\u7528\u53cc\u5ba1\u6279\u3001TDD\u3001\u72ec\u7acb\u9a8c\u6536\u548c\u5206\u652f\u8bc4\u4f30\u4ea4\u4ed8\u524d\u7aef\u9700\u6c42\u3002",
+    "longDescription": "front-dev-flow \u4e3a Vue\u3001Nuxt\u3001React \u548c Next.js \u4ed3\u5e93\u63d0\u4f9b\u53d7\u63a7\u524d\u7aef\u5f00\u53d1\u6d41\u7a0b\uff1a\u4ed3\u5e93\u9884\u68c0\u3001\u53cc\u5ba1\u6279\u3001\u4e25\u683c TDD\u3001\u72ec\u7acb\u6d4b\u8bd5\u3001\u89c6\u89c9\u9a8c\u6536\u3001\u4ee3\u7801\u5ba1\u67e5\u3001\u6574\u5206\u652f\u8bc4\u4f30\u548c\u4ea4\u4ed8\u8bc1\u636e\u3002",
+    "developerName": "front-dev-flow maintainers",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "\u7528 $front-dev-flow:front-dev-flow \u5b8c\u6210\u8fd9\u4e2a\u524d\u7aef\u9700\u6c42\u3002",
+      "\u7528 $front-dev-flow:branch-change-test-assessment \u8bc4\u4f30\u5f53\u524d\u5206\u652f\u3002",
+      "\u7528 $front-dev-flow:storybook-figma-validation \u505a\u89c6\u89c9\u9a8c\u6536\u3002"
+    ],
+    "brandColor": "#2563EB"
+  }
+}

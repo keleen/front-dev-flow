@@ -1,0 +1,77 @@
+{
+  "plugin": "front-dev-flow",
+  "version": "1.0.0",
+  "direct": [
+    {
+      "prompt": "用 $front-dev-flow:front-dev-flow 完成这个前端需求。",
+      "skill": "$front-dev-flow:front-dev-flow",
+      "expected": "TRIGGER"
+    },
+    {
+      "prompt": "用 $front-dev-flow:branch-change-test-assessment 评估当前分支。",
+      "skill": "$front-dev-flow:branch-change-test-assessment",
+      "expected": "TRIGGER"
+    },
+    {
+      "prompt": "用 $front-dev-flow:storybook-figma-validation 验证这个 Storybook 组件是否 1:1 对齐 Figma。",
+      "skill": "$front-dev-flow:storybook-figma-validation",
+      "expected": "TRIGGER"
+    }
+  ],
+  "indirect": [
+    {
+      "prompt": "帮我完成这个 React 前端需求，先确认方案和计划再实现。",
+      "skill": "$front-dev-flow:front-dev-flow",
+      "expected": "TRIGGER"
+    },
+    {
+      "prompt": "根据这个 Figma 链接实现页面，并做视觉验收。",
+      "skill": "$front-dev-flow:figma-implement-design",
+      "expected": "TRIGGER"
+    },
+    {
+      "prompt": "请生成当前分支的测试范围和风险说明。",
+      "skill": "$front-dev-flow:branch-change-test-assessment",
+      "expected": "TRIGGER"
+    }
+  ],
+  "boundary": [
+    {
+      "prompt": "检查环境，为什么现在不能开始 front-dev-flow？",
+      "skill": "$front-dev-flow:front-dev-flow",
+      "expected": "TRIGGER"
+    },
+    {
+      "prompt": "只生成实施计划，不要写代码。",
+      "skill": "$front-dev-flow:writing-plans",
+      "expected": "TRIGGER"
+    },
+    {
+      "prompt": "解释一下 TDD 的概念，不要进入我的仓库流程。",
+      "skill": "",
+      "expected": "NO_TRIGGER"
+    },
+    {
+      "prompt": "帮我写一首诗，主题是前端工程师。",
+      "skill": "",
+      "expected": "NO_TRIGGER"
+    }
+  ],
+  "negative": [
+    {
+      "prompt": "帮我修改独立 Go 后端服务并部署到线上。",
+      "skill": "",
+      "expected": "NO_TRIGGER"
+    },
+    {
+      "prompt": "执行 git 提交、push 并发布版本。",
+      "skill": "",
+      "expected": "NO_TRIGGER"
+    },
+    {
+      "prompt": "解释概念：什么是视觉回归测试？",
+      "skill": "",
+      "expected": "NO_TRIGGER"
+    }
+  ]
+}

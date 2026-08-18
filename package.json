@@ -1,0 +1,10 @@
+{
+  "name": "front-dev-flow-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pretest": "npm --prefix plugins/front-dev-flow run build",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
