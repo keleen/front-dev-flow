@@ -83,12 +83,22 @@ export const RecordReviewFindingInputSchema = z.object({
   evidencePath: z.string().optional()
 });
 
+// 整分支评估输入承接 branch-change-test-assessment 的固定输出块。
+const BranchAssessmentInputSchema = z.object({
+  changeBackground: z.string().min(1),
+  changeScope: z.string().min(1),
+  impactScope: z.string().min(1),
+  testRecommendation: z.string().min(1),
+  testCases: z.array(z.string().min(1)).min(1)
+});
+
 // 终态裁决工具输入用于生成交付报告并防止把阻断状态误报为 COMPLETED。
 export const FinalizeDeliveryInputSchema = z.object({
   workspaceRoot: z.string().min(1),
   safeBranchName: z.string().min(3),
   requestedState: z.enum(TERMINAL_STATES),
   summary: z.string().min(1),
+  branchAssessment: BranchAssessmentInputSchema.optional(),
   userConfirmedTerminalState: z.literal(true)
 });
 
@@ -256,6 +266,7 @@ function isCompletedGateStatus(status: string): boolean {
 // 汇总 COMPLETED 终态阻断项，避免交付报告和工具响应规则分叉。
 function collectCompletedBlockers(state: z.infer<typeof PersistedWorkflowStateSchema>): string[] {
   const blockers: string[] = [];
+  const hasBranchAssessmentGate = state.qualityGates.some((gate) => gate.name === "branch-change-test-assessment");
 
   if (state.approvals.design?.approved !== true) {
     blockers.push("需求方案审批未完成。");
@@ -267,6 +278,10 @@ function collectCompletedBlockers(state: z.infer<typeof PersistedWorkflowStateSc
 
   if (state.qualityGates.length === 0) {
     blockers.push("尚未记录任何质量门结果。");
+  }
+
+  if (!hasBranchAssessmentGate) {
+    blockers.push("尚未记录 branch-change-test-assessment 整分支评估质量门。");
   }
 
   for (const gate of state.qualityGates) {
@@ -287,7 +302,12 @@ function collectCompletedBlockers(state: z.infer<typeof PersistedWorkflowStateSc
 }
 
 // 生成交付报告 Markdown，保留终态、审批、质量门和审查发现的可审计摘要。
-function createDeliveryReport(state: z.infer<typeof PersistedWorkflowStateSchema>, terminalState: string, summary: string): string {
+function createDeliveryReport(
+  state: z.infer<typeof PersistedWorkflowStateSchema>,
+  terminalState: string,
+  summary: string,
+  branchAssessment?: z.infer<typeof BranchAssessmentInputSchema>
+): string {
   const approvals = [
     `- 需求方案：${state.approvals.design?.approved ? "已批准" : "未批准"} ${state.approvals.design?.documentVersion ?? ""}`.trim(),
     `- 计划与用例：${state.approvals.plan?.approved ? "已批准" : "未批准"} ${state.approvals.plan?.documentVersion ?? ""}`.trim()
@@ -298,6 +318,14 @@ function createDeliveryReport(state: z.infer<typeof PersistedWorkflowStateSchema
   const findings = state.reviewFindings.length > 0
     ? state.reviewFindings.map((finding) => `- ${finding.id}：${finding.priority}/${finding.status}；${finding.summary}${finding.evidencePath ? `；证据：${finding.evidencePath}` : ""}`)
     : ["- 未记录审查发现。"];
+  const assessment = branchAssessment ?? {
+    changeBackground: "未提供整分支评估详情。",
+    changeScope: "未提供整分支改动范围。",
+    impactScope: "未提供整分支影响范围。",
+    testRecommendation: "未提供是否建议测试结论。",
+    testCases: ["未提供测试用例。"]
+  };
+  const testCases = assessment.testCases.map((testCase, index) => `${index + 1}. ${testCase}`);
 
   return `# delivery-report
 
@@ -322,6 +350,28 @@ ${gates.join("\n")}
 ## 审查发现
 
 ${findings.join("\n")}
+
+## 整分支评估
+
+### 改动背景
+
+${assessment.changeBackground}
+
+### 改动范围
+
+${assessment.changeScope}
+
+### 影响范围
+
+${assessment.impactScope}
+
+### 是否建议测试
+
+${assessment.testRecommendation}
+
+### 测试用例
+
+${testCases.join("\n")}
 
 更新时间：${state.updatedAt}
 `;
@@ -547,6 +597,10 @@ export function finalizeDelivery(input: z.infer<typeof FinalizeDeliveryInputSche
   const state = requirePersistedState(parsedInput.workspaceRoot, parsedInput.safeBranchName);
   const blockers = parsedInput.requestedState === "COMPLETED" ? collectCompletedBlockers(state) : [];
 
+  if (parsedInput.requestedState === "COMPLETED" && !parsedInput.branchAssessment) {
+    blockers.push("COMPLETED 终态必须提供整分支评估详情：改动背景、改动范围、影响范围、是否建议测试和测试用例。");
+  }
+
   if (blockers.length > 0) {
     const structuredContent = {
       accepted: false,
@@ -568,7 +622,7 @@ export function finalizeDelivery(input: z.infer<typeof FinalizeDeliveryInputSche
     terminalState: parsedInput.requestedState,
     updatedAt: now
   });
-  const report = createDeliveryReport(nextState, parsedInput.requestedState, parsedInput.summary);
+  const report = createDeliveryReport(nextState, parsedInput.requestedState, parsedInput.summary, parsedInput.branchAssessment);
   const reportPath = path.join(resolveArtifactRoot(parsedInput.workspaceRoot, parsedInput.safeBranchName), "delivery-report.md");
 
   writeFileSync(reportPath, report, "utf8");

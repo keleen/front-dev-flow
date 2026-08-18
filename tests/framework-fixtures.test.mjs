@@ -132,6 +132,15 @@ describe("front-dev-flow framework fixtures", () => {
         safeBranchName,
         requestedState: "COMPLETED",
         summary: `${fixture.expectedFramework} fixture 完成交付`,
+        branchAssessment: {
+          changeBackground: `${fixture.expectedFramework} fixture 验证 front-dev-flow 最小闭环。`,
+          changeScope: "仅创建任务产物、审批记录、质量门和审查发现，未修改 fixture 业务代码。",
+          impactScope: "影响测试临时工作区内的 front-dev-flow 产物生成，不影响真实业务模块。",
+          testRecommendation: "建议测试：该 fixture 用于确认终态报告、质量门和整分支评估闭环仍可用。",
+          testCases: [
+            `类型：单元；目的：${fixture.expectedFramework} fixture 可以完成最小交付闭环；前置条件：两次审批和 branch-change-test-assessment 门禁已记录；步骤：调用 finalizeDelivery；预期：终态为 COMPLETED。`
+          ]
+        },
         userConfirmedTerminalState: true
       });
       const report = readFileSync(
@@ -143,6 +152,8 @@ describe("front-dev-flow framework fixtures", () => {
       assert.equal(finalized.structuredContent.terminalState, "COMPLETED");
       assert.match(report, /终态：COMPLETED/);
       assert.match(report, /branch-change-test-assessment/);
+      assert.match(report, /### 改动范围/);
+      assert.match(report, /### 测试用例/);
     });
   }
 });

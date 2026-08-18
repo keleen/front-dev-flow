@@ -78,6 +78,8 @@ description: 用于在已有 Vue、Nuxt、React 或 Next.js Git 仓库中按 fro
 
 调用独立代码审查并修复 P0/P1/P2。最终调用 `$front-dev-flow:branch-change-test-assessment` 分析当前分支相对默认分支的提交、暂存、未暂存和未跟踪改动。生成 `delivery-report.md` 和交付摘要。
 
+`delivery-report.md` 必须承接整分支评估结论，明确包含“改动背景”“改动范围”“影响范围”“是否建议测试”和“测试用例”。请求 `COMPLETED` 前，`branch-change-test-assessment` 必须作为质量门记录，且终态裁决输入必须提供上述整分支评估详情。
+
 支持 MCP Apps 的宿主中，代码审查、视觉验收和整分支评估发现的问题必须使用 `record_review_finding` 记录。请求 `COMPLETED` 前必须调用 `finalize_delivery`；若工具返回 `accepted=false`，只能继续修复、请求用户裁决 `PARTIAL`，或进入 `WAITING_USER`，不得手写报告绕过终态裁决。
 
 `finalize_delivery` 必须带 `userConfirmedTerminalState=true`，只能在用户确认终态请求或接受 `PARTIAL`、`BLOCKED`、`CANCELLED` 后调用。

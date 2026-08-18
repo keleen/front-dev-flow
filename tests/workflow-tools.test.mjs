@@ -231,6 +231,8 @@ describe("front-dev-flow workflow tools", () => {
     assert.equal(rejected.structuredContent.accepted, false);
     assert.equal(rejected.structuredContent.terminalState, "BLOCKED");
     assert.match(rejected.structuredContent.blockers.join("\n"), /CR-1/);
+    assert.match(rejected.structuredContent.blockers.join("\n"), /branch-change-test-assessment/);
+    assert.match(rejected.structuredContent.blockers.join("\n"), /整分支评估详情/);
     assert.equal(stateAfterReject.terminalState, undefined);
 
     recordReviewFinding({
@@ -241,12 +243,30 @@ describe("front-dev-flow workflow tools", () => {
       status: "RESOLVED",
       summary: "已补齐交付报告终态证据"
     });
+    recordQualityGate({
+      workspaceRoot,
+      safeBranchName,
+      gateName: "branch-change-test-assessment",
+      status: "PASSED",
+      summary: "整分支评估通过",
+      evidencePath: "evidence/branch-change-test-assessment.md"
+    });
 
     const accepted = finalizeDelivery({
       workspaceRoot,
       safeBranchName,
       requestedState: "COMPLETED",
       summary: "批准范围全部完成",
+      branchAssessment: {
+        changeBackground: "修复终态门禁报告缺少审计信息的问题。",
+        changeScope: "生产代码仅调整交付报告生成逻辑，测试覆盖终态裁决。",
+        impactScope: "影响 finalizeDelivery 生成的 delivery-report.md，不影响业务仓库运行时代码。",
+        testRecommendation: "建议测试：该改动影响交付终态判定和报告内容，需要执行 workflow 工具单测。",
+        testCases: [
+          "类型：单元；目的：缺少整分支评估时拒绝 COMPLETED；前置条件：审批和普通质量门已通过；步骤：调用 finalizeDelivery；预期：返回 BLOCKED；边界：P2 已打开时同时返回审查阻断。",
+          "类型：单元；目的：提供整分支评估后写入完整报告；前置条件：branch-change-test-assessment 门禁 PASSED；步骤：调用 finalizeDelivery 并读取 delivery-report.md；预期：报告包含改动范围、是否建议测试和测试用例。"
+        ]
+      },
       userConfirmedTerminalState: true
     });
     const stateAfterAccept = readJson(path.join(artifactRoot, "front-dev-flow-state.json"));
@@ -259,6 +279,11 @@ describe("front-dev-flow workflow tools", () => {
     assert.match(report, /终态：COMPLETED/);
     assert.match(report, /unit-tests/);
     assert.match(report, /CR-1/);
+    assert.match(report, /## 整分支评估/);
+    assert.match(report, /### 改动范围/);
+    assert.match(report, /### 是否建议测试/);
+    assert.match(report, /### 测试用例/);
+    assert.match(report, /缺少整分支评估时拒绝 COMPLETED/);
   });
 
   it("requires explicit user confirmation before artifact initialization, approvals, and terminal states", async () => {
