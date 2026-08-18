@@ -51,7 +51,8 @@ describe("front-dev-flow workflow tools", () => {
       safeBranchName: "feature-product-list-query-forwarding",
       currentGitBranch: "feature/dev",
       hasFigma: true,
-      requirementSummary: "实现商品列表查询透传"
+      requirementSummary: "实现商品列表查询透传",
+      userConfirmedTaskSettings: true
     });
 
     const artifactRoot = path.join(workspaceRoot, "docs/feature/feature-product-list-query-forwarding");
@@ -89,7 +90,8 @@ describe("front-dev-flow workflow tools", () => {
           safeBranchName: "../feature-bad",
           currentGitBranch: "feature/dev",
           hasFigma: false,
-          requirementSummary: "非法路径"
+          requirementSummary: "非法路径",
+          userConfirmedTaskSettings: true
         }),
       /不符合安全名称/
     );
@@ -105,7 +107,8 @@ describe("front-dev-flow workflow tools", () => {
       safeBranchName: "fix-login-empty-state",
       currentGitBranch: "feature/dev",
       hasFigma: false,
-      requirementSummary: "修复登录空状态"
+      requirementSummary: "修复登录空状态",
+      userConfirmedTaskSettings: true
     });
 
     const approval = recordApproval({
@@ -115,7 +118,8 @@ describe("front-dev-flow workflow tools", () => {
       documentPath: "design.md",
       documentVersion: "sha256:design-v1",
       approvedBy: "user",
-      summary: "批准需求方案 v1"
+      summary: "批准需求方案 v1",
+      userConfirmedApproval: true
     });
 
     assert.equal(approval.structuredContent.approval.approved, true);
@@ -141,7 +145,8 @@ describe("front-dev-flow workflow tools", () => {
       safeBranchName: "docs-plugin-readme-update",
       currentGitBranch: "feature/dev",
       hasFigma: false,
-      requirementSummary: "更新插件说明"
+      requirementSummary: "更新插件说明",
+      userConfirmedTaskSettings: true
     });
 
     const index = listArtifacts({
@@ -174,7 +179,8 @@ describe("front-dev-flow workflow tools", () => {
       safeBranchName,
       currentGitBranch: "feature/dev",
       hasFigma: false,
-      requirementSummary: "验证终态门禁"
+      requirementSummary: "验证终态门禁",
+      userConfirmedTaskSettings: true
     });
     recordApproval({
       workspaceRoot,
@@ -183,7 +189,8 @@ describe("front-dev-flow workflow tools", () => {
       documentPath: "design.md",
       documentVersion: "sha256:design",
       approvedBy: "user",
-      summary: "批准需求方案"
+      summary: "批准需求方案",
+      userConfirmedApproval: true
     });
     recordApproval({
       workspaceRoot,
@@ -192,7 +199,8 @@ describe("front-dev-flow workflow tools", () => {
       documentPath: "implementation-plan.md",
       documentVersion: "sha256:plan",
       approvedBy: "user",
-      summary: "批准计划与用例"
+      summary: "批准计划与用例",
+      userConfirmedApproval: true
     });
     recordQualityGate({
       workspaceRoot,
@@ -215,7 +223,8 @@ describe("front-dev-flow workflow tools", () => {
       workspaceRoot,
       safeBranchName,
       requestedState: "COMPLETED",
-      summary: "尝试完成交付"
+      summary: "尝试完成交付",
+      userConfirmedTerminalState: true
     });
     const stateAfterReject = readJson(path.join(artifactRoot, "front-dev-flow-state.json"));
 
@@ -237,7 +246,8 @@ describe("front-dev-flow workflow tools", () => {
       workspaceRoot,
       safeBranchName,
       requestedState: "COMPLETED",
-      summary: "批准范围全部完成"
+      summary: "批准范围全部完成",
+      userConfirmedTerminalState: true
     });
     const stateAfterAccept = readJson(path.join(artifactRoot, "front-dev-flow-state.json"));
     const report = readFileSync(path.join(artifactRoot, "delivery-report.md"), "utf8");
@@ -249,5 +259,56 @@ describe("front-dev-flow workflow tools", () => {
     assert.match(report, /终态：COMPLETED/);
     assert.match(report, /unit-tests/);
     assert.match(report, /CR-1/);
+  });
+
+  it("requires explicit user confirmation before artifact initialization, approvals, and terminal states", async () => {
+    const { finalizeDelivery, initializeTaskArtifacts, recordApproval } = await import(TOOLS_MODULE_PATH);
+    const workspaceRoot = createWorkspace();
+    const safeBranchName = "feature-user-confirmation-gates";
+
+    assert.throws(
+      () =>
+        initializeTaskArtifacts({
+          workspaceRoot,
+          safeBranchName,
+          currentGitBranch: "feature/dev",
+          hasFigma: false,
+          requirementSummary: "验证用户确认门禁"
+        }),
+      /Invalid literal value/
+    );
+    assert.equal(existsSync(path.join(workspaceRoot, "docs")), false);
+
+    initializeTaskArtifacts({
+      workspaceRoot,
+      safeBranchName,
+      currentGitBranch: "feature/dev",
+      hasFigma: false,
+      requirementSummary: "验证用户确认门禁",
+      userConfirmedTaskSettings: true
+    });
+    assert.throws(
+      () =>
+        recordApproval({
+          workspaceRoot,
+          safeBranchName,
+          approvalType: "design",
+          documentPath: "design.md",
+          documentVersion: "sha256:design",
+          approvedBy: "user",
+          summary: "缺少显式确认"
+        }),
+      /Invalid literal value/
+    );
+    assert.throws(
+      () =>
+        finalizeDelivery({
+          workspaceRoot,
+          safeBranchName,
+          requestedState: "BLOCKED",
+          summary: "缺少终态确认"
+        }),
+      /Invalid literal value/
+    );
   });
 });

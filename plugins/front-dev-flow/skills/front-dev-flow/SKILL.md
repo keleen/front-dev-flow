@@ -48,6 +48,8 @@ description: 用于在已有 Vue、Nuxt、React 或 Next.js Git 仓库中按 fro
 
 支持 MCP Apps 的宿主中，使用 `initialize_task_artifacts` 工具创建目录和状态文件；无 UI 或工具不可用时，按同一结构以 Markdown 流程执行，并记录降级原因。工具只能写入获批的 `docs/feature/<safe-branch-name>/`。
 
+`initialize_task_artifacts` 必须带 `userConfirmedTaskSettings=true`，只能在用户确认任务设置后调用；不得由执行者自行补填该确认。
+
 ### 2. 需求澄清与审批一
 
 持续把原始需求、资料索引、澄清问答、范围、非目标、验收标准写入 `requirements.md`。在 `design.md` 中写明行为、UI、数据流、异常、风险、复用分析和影响预览。
@@ -55,6 +57,8 @@ description: 用于在已有 Vue、Nuxt、React 或 Next.js Git 仓库中按 fro
 用户明确批准当前 `design.md` 版本后，才能进入计划阶段。
 
 支持 MCP Apps 的宿主中，使用 `record_approval` 工具记录审批，审批必须绑定用户看到的 `design.md` 文档版本；无工具时在对话和 `evidence/` 中记录等价审批证据。
+
+`record_approval` 必须带 `userConfirmedApproval=true`，只能在用户明确批准当前完整审批对象后调用。
 
 ### 3. 计划、用例与审批二
 
@@ -75,6 +79,8 @@ description: 用于在已有 Vue、Nuxt、React 或 Next.js Git 仓库中按 fro
 调用独立代码审查并修复 P0/P1/P2。最终调用 `$front-dev-flow:branch-change-test-assessment` 分析当前分支相对默认分支的提交、暂存、未暂存和未跟踪改动。生成 `delivery-report.md` 和交付摘要。
 
 支持 MCP Apps 的宿主中，代码审查、视觉验收和整分支评估发现的问题必须使用 `record_review_finding` 记录。请求 `COMPLETED` 前必须调用 `finalize_delivery`；若工具返回 `accepted=false`，只能继续修复、请求用户裁决 `PARTIAL`，或进入 `WAITING_USER`，不得手写报告绕过终态裁决。
+
+`finalize_delivery` 必须带 `userConfirmedTerminalState=true`，只能在用户确认终态请求或接受 `PARTIAL`、`BLOCKED`、`CANCELLED` 后调用。
 
 ## 发布自检
 

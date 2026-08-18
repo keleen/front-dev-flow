@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -26,10 +27,29 @@ import { SafeBranchSuggestionInputSchema } from "../../shared/schema.js";
 // MCP Apps UI 模板 URI，所有需要界面的工具都绑定到同一个工作流组件。
 const WORKFLOW_UI_URI = "ui://front-dev-flow/workflow.html";
 
+// MCP Apps UI 资源 MIME 类型必须带 profile，宿主才会按组件 iframe 渲染。
+const MCP_APP_RESOURCE_MIME_TYPE = "text/html;profile=mcp-app";
+
+// 当前 server 模块目录用于从源码和构建产物中稳定定位插件根目录。
+const SERVER_MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
+
+// 插件根目录由 server/src 目录向上推导，避免依赖宿主启动时的 process.cwd()。
+const PLUGIN_ROOT = path.resolve(SERVER_MODULE_DIR, "../../..");
+
 // 工具描述元数据绑定 _meta.ui.resourceUri 和 openai/outputTemplate，兼容 MCP Apps UI 与 OpenAI 宿主。
 const WORKFLOW_UI_META = {
-  ui: { resourceUri: WORKFLOW_UI_URI },
-  "openai/outputTemplate": WORKFLOW_UI_URI
+  ui: { resourceUri: WORKFLOW_UI_URI, visibility: ["model", "app"] },
+  "openai/outputTemplate": WORKFLOW_UI_URI,
+  "openai/widgetAccessible": true
+};
+
+// 有用户动作的工具使用同一 UI 模板，并明确保留模型与 app 两种可见性以支持 Markdown 降级。
+const WORKFLOW_ACTION_UI_META = {
+  ui: { resourceUri: WORKFLOW_UI_URI, visibility: ["model", "app"] },
+  "openai/outputTemplate": WORKFLOW_UI_URI,
+  "openai/widgetAccessible": true,
+  "openai/toolInvocation/invoking": "正在记录 front-dev-flow 动作",
+  "openai/toolInvocation/invoked": "front-dev-flow 动作已记录"
 };
 
 // 受控写工具注解说明工具会写入本地任务产物，但不删除、覆盖外部数据或访问开放网络。
@@ -41,7 +61,7 @@ const GUARDED_WRITE_ANNOTATIONS = {
 };
 
 // UI HTML 文件路径以插件根目录为基准，确保源码和构建产物都读取同一资源。
-const WORKFLOW_UI_HTML_PATH = path.resolve(process.cwd(), "ui/public/front-dev-flow.html");
+const WORKFLOW_UI_HTML_PATH = path.resolve(PLUGIN_ROOT, "ui/public/front-dev-flow.html");
 
 // 读取 Plugin UI HTML 模板，作为 MCP Apps iframe 的真实资源内容。
 function readWorkflowUiHtml(): string {
@@ -64,17 +84,18 @@ const server = new McpServer(
 server.registerResource("front-dev-flow-ui", WORKFLOW_UI_URI, {
   title: "front-dev-flow Workflow UI",
   description: "Inline cards and fullscreen views for front-dev-flow tasks.",
-  mimeType: "text/html"
+  mimeType: MCP_APP_RESOURCE_MIME_TYPE
 }, async (uri) => ({
   contents: [
     {
       uri: uri.href,
-      mimeType: "text/html",
+      mimeType: MCP_APP_RESOURCE_MIME_TYPE,
       text: readWorkflowUiHtml(),
       _meta: {
         ui: {
           prefersBorder: true
-        }
+        },
+        "openai/widgetPrefersBorder": true
       }
     }
   ]
@@ -133,7 +154,7 @@ server.registerTool(
     title: "Initialize front-dev-flow artifacts",
     description: "Create the approved docs/feature/<safe-branch-name>/ artifact directory and recovery state.",
     inputSchema: InitializeTaskArtifactsInputSchema.shape,
-    _meta: WORKFLOW_UI_META,
+    _meta: WORKFLOW_ACTION_UI_META,
     annotations: GUARDED_WRITE_ANNOTATIONS
   },
   async (input) => initializeTaskArtifacts(InitializeTaskArtifactsInputSchema.parse(input))
@@ -146,7 +167,7 @@ server.registerTool(
     title: "Record front-dev-flow approval",
     description: "Record a user approval bound to an exact front-dev-flow document version.",
     inputSchema: RecordApprovalInputSchema.shape,
-    _meta: WORKFLOW_UI_META,
+    _meta: WORKFLOW_ACTION_UI_META,
     annotations: GUARDED_WRITE_ANNOTATIONS
   },
   async (input) => recordApproval(RecordApprovalInputSchema.parse(input))
@@ -159,7 +180,7 @@ server.registerTool(
     title: "Record front-dev-flow quality gate",
     description: "Record a quality gate result with optional evidence path for final delivery.",
     inputSchema: RecordQualityGateInputSchema.shape,
-    _meta: WORKFLOW_UI_META,
+    _meta: WORKFLOW_ACTION_UI_META,
     annotations: GUARDED_WRITE_ANNOTATIONS
   },
   async (input) => recordQualityGate(RecordQualityGateInputSchema.parse(input))
@@ -172,7 +193,7 @@ server.registerTool(
     title: "Record front-dev-flow review finding",
     description: "Record or update a review finding that participates in final delivery gating.",
     inputSchema: RecordReviewFindingInputSchema.shape,
-    _meta: WORKFLOW_UI_META,
+    _meta: WORKFLOW_ACTION_UI_META,
     annotations: GUARDED_WRITE_ANNOTATIONS
   },
   async (input) => recordReviewFinding(RecordReviewFindingInputSchema.parse(input))
@@ -185,7 +206,7 @@ server.registerTool(
     title: "Finalize front-dev-flow delivery",
     description: "Finalize delivery state and generate delivery-report.md after enforcing completion gates.",
     inputSchema: FinalizeDeliveryInputSchema.shape,
-    _meta: WORKFLOW_UI_META,
+    _meta: WORKFLOW_ACTION_UI_META,
     annotations: GUARDED_WRITE_ANNOTATIONS
   },
   async (input) => finalizeDelivery(FinalizeDeliveryInputSchema.parse(input))

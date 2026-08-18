@@ -58,9 +58,12 @@ describe("front-dev-flow MCP and UI contract", () => {
 
     assert.ok(source.includes('registerResource("front-dev-flow-ui"'));
     assert.ok(source.includes("readFileSync"));
+    assert.ok(source.includes("fileURLToPath(import.meta.url)"));
+    assert.ok(source.includes('"text/html;profile=mcp-app"'));
     assert.ok(source.includes('_meta.ui.resourceUri'));
     assert.ok(source.includes('"ui://front-dev-flow/workflow.html"'));
     assert.ok(source.includes('"openai/outputTemplate"'));
+    assert.ok(source.includes('"openai/widgetAccessible"'));
   });
 
   it("registers guarded workflow write tools for initialization, approvals, gates, findings, and finalization", () => {
@@ -78,5 +81,7 @@ describe("front-dev-flow MCP and UI contract", () => {
     assert.ok(source.includes("destructiveHint: false"));
     assert.ok(source.includes("idempotentHint: true"));
     assert.ok(source.includes("openWorldHint: false"));
+    assert.ok(source.includes("WORKFLOW_ACTION_UI_META"));
+    assert.ok(source.includes('visibility: ["model", "app"]'));
   });
 });

@@ -24,7 +24,8 @@ export const InitializeTaskArtifactsInputSchema = z.object({
     safeBranchName: z.string().min(3),
     currentGitBranch: z.string().min(1),
     hasFigma: z.boolean().default(false),
-    requirementSummary: z.string().default("")
+    requirementSummary: z.string().default(""),
+    userConfirmedTaskSettings: z.literal(true)
 });
 // 审批记录工具输入将用户决定绑定到准确文档版本。
 export const RecordApprovalInputSchema = z.object({
@@ -34,7 +35,8 @@ export const RecordApprovalInputSchema = z.object({
     documentPath: z.string().min(1),
     documentVersion: z.string().min(1),
     approvedBy: z.string().min(1),
-    summary: z.string().min(1)
+    summary: z.string().min(1),
+    userConfirmedApproval: z.literal(true)
 });
 // 质量门记录工具输入用于保存测试、构建、视觉验收和审查等门禁证据。
 export const RecordQualityGateInputSchema = z.object({
@@ -60,7 +62,8 @@ export const FinalizeDeliveryInputSchema = z.object({
     workspaceRoot: z.string().min(1),
     safeBranchName: z.string().min(3),
     requestedState: z.enum(TERMINAL_STATES),
-    summary: z.string().min(1)
+    summary: z.string().min(1),
+    userConfirmedTerminalState: z.literal(true)
 });
 // 统一状态文件名，放在任务产物根目录中作为恢复事实来源。
 const WORKFLOW_STATE_FILE_NAME = "front-dev-flow-state.json";

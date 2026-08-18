@@ -1,6 +1,6 @@
 {
   "name": "front-dev-flow",
-  "version": "1.0.0+codex.20260818083747",
+  "version": "1.0.0+codex.20260818093528",
   "description": "Codex App plugin for governed Vue, Nuxt, React, and Next.js front-end delivery.",
   "author": {
     "name": "front-dev-flow maintainers"

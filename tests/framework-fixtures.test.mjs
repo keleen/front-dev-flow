@@ -77,7 +77,8 @@ describe("front-dev-flow framework fixtures", () => {
         safeBranchName,
         currentGitBranch: "feature/dev",
         hasFigma: fixture.name === "vue",
-        requirementSummary: `${fixture.expectedFramework} fixture workflow`
+        requirementSummary: `${fixture.expectedFramework} fixture workflow`,
+        userConfirmedTaskSettings: true
       });
       recordApproval({
         workspaceRoot,
@@ -86,7 +87,8 @@ describe("front-dev-flow framework fixtures", () => {
         documentPath: "design.md",
         documentVersion: `sha256:${fixture.name}-design`,
         approvedBy: "user",
-        summary: "批准需求方案"
+        summary: "批准需求方案",
+        userConfirmedApproval: true
       });
       recordApproval({
         workspaceRoot,
@@ -95,7 +97,8 @@ describe("front-dev-flow framework fixtures", () => {
         documentPath: "implementation-plan.md",
         documentVersion: `sha256:${fixture.name}-plan`,
         approvedBy: "user",
-        summary: "批准计划与用例"
+        summary: "批准计划与用例",
+        userConfirmedApproval: true
       });
 
       const status = getWorkflowStatus({ workspaceRoot, safeBranchName });
@@ -128,7 +131,8 @@ describe("front-dev-flow framework fixtures", () => {
         workspaceRoot,
         safeBranchName,
         requestedState: "COMPLETED",
-        summary: `${fixture.expectedFramework} fixture 完成交付`
+        summary: `${fixture.expectedFramework} fixture 完成交付`,
+        userConfirmedTerminalState: true
       });
       const report = readFileSync(
         path.join(workspaceRoot, "docs/feature", safeBranchName, "delivery-report.md"),
