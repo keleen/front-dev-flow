@@ -1,19 +1,19 @@
 {
   "plugin": "front-dev-flow",
-  "version": "1.0.0",
+  "version": "1.0.1+codex.20260818",
   "direct": [
     {
-      "prompt": "用 $front-dev-flow:front-dev-flow 完成这个前端需求。",
+      "prompt": "在 Codex 中用 $front-dev-flow:front-dev-flow 完成这个前端需求。",
       "skill": "$front-dev-flow:front-dev-flow",
       "expected": "TRIGGER"
     },
     {
-      "prompt": "用 $front-dev-flow:branch-change-test-assessment 评估当前分支。",
+      "prompt": "在 Codex 中用 $front-dev-flow:branch-change-test-assessment 评估当前分支。",
       "skill": "$front-dev-flow:branch-change-test-assessment",
       "expected": "TRIGGER"
     },
     {
-      "prompt": "用 $front-dev-flow:storybook-figma-validation 验证这个 Storybook 组件是否 1:1 对齐 Figma。",
+      "prompt": "在 Codex 中用 $front-dev-flow:storybook-figma-validation 验证这个 Storybook 组件是否 1:1 对齐 Figma。",
       "skill": "$front-dev-flow:storybook-figma-validation",
       "expected": "TRIGGER"
     }

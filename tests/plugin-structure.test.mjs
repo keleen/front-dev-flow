@@ -17,11 +17,27 @@ const PLUGIN_ROOT = path.join(REPO_ROOT, "plugins", "front-dev-flow");
 // 插件 manifest 路径必须符合 Codex Plugin 包结构。
 const MANIFEST_PATH = path.join(PLUGIN_ROOT, ".codex-plugin", "plugin.json");
 
+// 插件 npm 包清单用于校验发布版本与 manifest 保持一致。
+const PACKAGE_PATH = path.join(PLUGIN_ROOT, "package.json");
+
+// npm 锁文件根包版本用于阻止发布时遗留旧版本元数据。
+const PACKAGE_LOCK_PATH = path.join(PLUGIN_ROOT, "package-lock.json");
+
+// MCP server 源码与构建产物都要对外声明同一个插件版本。
+const SERVER_SOURCE_PATH = path.join(PLUGIN_ROOT, "server", "src", "index.ts");
+const SERVER_DIST_PATH = path.join(PLUGIN_ROOT, "dist", "server", "src", "index.js");
+
 // repo-local marketplace 路径用于 Codex App 本地安装验证。
 const MARKETPLACE_PATH = path.join(REPO_ROOT, ".agents", "plugins", "marketplace.json");
 
 // 内置 skill 来源清单用于发布前审查来源、许可证、修改摘要和内容校验。
 const SOURCES_PATH = path.join(PLUGIN_ROOT, "skills", "sources.json");
+
+// Codex 路由 Golden Prompt 清单用于验证快捷查询与限定 Skill 的发布版本。
+const ROUTING_PROMPTS_PATH = path.join(PLUGIN_ROOT, "skills", "routing-golden-prompts.json");
+
+// 当前候选发布版本用于验证 Codex 更新可被宿主识别且元数据不漂移。
+const EXPECTED_PLUGIN_VERSION = "1.0.1+codex.20260818";
 
 // 需求中明确列出的内置 skill 清单，必须随插件一次性交付。
 const REQUIRED_SKILLS = [
@@ -76,6 +92,32 @@ describe("front-dev-flow plugin package", () => {
     assert.ok(manifest.interface.shortDescription.includes("前端"));
     assert.ok(manifest.interface.longDescription.includes("双审批"));
     assert.ok(manifest.interface.defaultPrompt.length <= 3);
+  });
+
+  it("keeps the Codex release version synchronized across package metadata and server output", () => {
+    const manifest = readJson(MANIFEST_PATH);
+    const packageJson = readJson(PACKAGE_PATH);
+    const packageLock = readJson(PACKAGE_LOCK_PATH);
+    const sources = readJson(SOURCES_PATH);
+    const routingPrompts = readJson(ROUTING_PROMPTS_PATH);
+    const serverSource = readText(SERVER_SOURCE_PATH);
+    const serverDist = readText(SERVER_DIST_PATH);
+
+    assert.equal(manifest.version, EXPECTED_PLUGIN_VERSION);
+    assert.equal(packageJson.version, EXPECTED_PLUGIN_VERSION);
+    assert.equal(packageLock.packages[""].version, EXPECTED_PLUGIN_VERSION);
+    assert.equal(sources.version, EXPECTED_PLUGIN_VERSION);
+    assert.equal(routingPrompts.version, EXPECTED_PLUGIN_VERSION);
+    assert.ok(serverSource.includes(`version: "${EXPECTED_PLUGIN_VERSION}"`));
+    assert.ok(serverDist.includes(`version: "${EXPECTED_PLUGIN_VERSION}"`));
+
+    for (const prompt of manifest.interface.defaultPrompt) {
+      assert.match(prompt, /Codex/);
+    }
+
+    for (const prompt of routingPrompts.direct) {
+      assert.match(prompt.prompt, /Codex/);
+    }
   });
 
   it("is exposed from a repo-local marketplace", () => {
