@@ -1,6 +1,10 @@
 ---
 name: figma-implement-design
 description: 按 front-dev-flow 获取 Figma 或设计截图上下文并实现获批 UI 范围。触发于用户要求根据 Figma 实现界面、读取 Figma 设计、对齐设计稿、补齐素材或由 $front-dev-flow:front-dev-flow 受托执行 Figma 实现子任务时；限定调用名为 $front-dev-flow:figma-implement-design。
+source:
+  project: OpenDesign figma-implement-design
+  license: MIT-compatible (待发布前复核上游许可证)
+  adaptation: 适配 front-dev-flow 约束——Figma 读取优先级、双审批、figma.md 与视觉验收交接。
 ---
 
 # Figma Implement Design

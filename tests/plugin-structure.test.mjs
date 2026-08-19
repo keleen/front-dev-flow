@@ -209,4 +209,34 @@ describe("front-dev-flow plugin package", () => {
       );
     }
   });
+
+  it("records upstream source and in-file provenance for adapted open skills", () => {
+    const sources = readJson(SOURCES_PATH);
+
+    for (const entry of sources.entries) {
+      if (entry.sourceType !== "adapted-open-workflow") continue;
+
+      // 需求 6.3：制品清单必须记录上游项目、来源地址、固定版本或提交。
+      assert.ok(entry.upstream, `missing upstream for ${entry.skill}`);
+      assert.ok(entry.upstream.project, `missing upstream.project for ${entry.skill}`);
+      assert.ok(entry.upstream.url, `missing upstream.url for ${entry.skill}`);
+      assert.ok(entry.upstream.ref, `missing upstream.ref for ${entry.skill}`);
+
+      // 需求 6.3：来源/许可证/适配说明应落到每个 skill 自有文件内。
+      const markdown = readText(path.join(PLUGIN_ROOT, "skills", entry.skill, "SKILL.md"));
+      assert.ok(markdown.includes("source:"), `${entry.skill} SKILL.md missing source frontmatter`);
+      assert.ok(
+        markdown.includes("project: "),
+        `${entry.skill} SKILL.md missing source.project`
+      );
+      assert.ok(
+        markdown.includes("license: "),
+        `${entry.skill} SKILL.md missing source.license`
+      );
+      assert.ok(
+        markdown.includes("adaptation: "),
+        `${entry.skill} SKILL.md missing source.adaptation`
+      );
+    }
+  });
 });

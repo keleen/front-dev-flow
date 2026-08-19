@@ -1,6 +1,10 @@
 ---
 name: playwright-e2e-validation
 description: 按 front-dev-flow 编写、执行和诊断 Playwright E2E 验收。触发于运行时行为、渲染、请求、安全、SSR、路由、登录、错误态或浏览器兼容受影响，或由 $front-dev-flow:front-dev-flow 受托执行 E2E 门禁时；限定调用名为 $front-dev-flow:playwright-e2e-validation。
+source:
+  project: Microsoft Playwright CLI Skill
+  license: MIT-compatible (待发布前复核上游许可证)
+  adaptation: 适配 front-dev-flow 约束——独立验收、有效性证明、浏览器范围与脱敏证据。
 ---
 
 # Playwright E2E Validation
