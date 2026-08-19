@@ -1,6 +1,6 @@
 # front-dev-flow Codex 插件说明文档
 
-本仓库交付的是一个可在 Codex 中安装的前端交付流程插件，插件名为 `front-dev-flow`，版本为 `1.0.1+codex.20260818`。  
+本仓库交付的是一个可在 Codex 中安装的前端交付流程插件，插件名为 `front-dev-flow`，版本为 `1.0.2+codex.20260819`。  
 插件实现采用**主技能 + 独立技能 + MCP 工具 + Plugin UI**的组合架构，目标是把前端需求从“开始到交付”变成可审计、可恢复、可验证的闭环。
 
 ## 1. 插件定位与范围
@@ -191,4 +191,3 @@ flowchart TD
 - 构建插件：`npm --prefix plugins/front-dev-flow run build`
 - 本地回归：`pnpm test`
 - 运行 MCP 服务（调试）：`node plugins/front-dev-flow/dist/server/src/index.js`
-

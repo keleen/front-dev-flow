@@ -72,7 +72,7 @@ function readWorkflowUiHtml(): string {
 const server = new McpServer(
   {
     name: "front-dev-flow",
-    version: "1.0.1+codex.20260818"
+    version: "1.0.2+codex.20260819"
   },
   {
     instructions:

@@ -1,6 +1,6 @@
 {
   "plugin": "front-dev-flow",
-  "version": "1.0.1+codex.20260818",
+  "version": "1.0.2+codex.20260819",
   "direct": [
     {
       "prompt": "在 Codex 中用 $front-dev-flow:front-dev-flow 完成这个前端需求。",

@@ -37,7 +37,7 @@ const SOURCES_PATH = path.join(PLUGIN_ROOT, "skills", "sources.json");
 const ROUTING_PROMPTS_PATH = path.join(PLUGIN_ROOT, "skills", "routing-golden-prompts.json");
 
 // 当前候选发布版本用于验证 Codex 更新可被宿主识别且元数据不漂移。
-const EXPECTED_PLUGIN_VERSION = "1.0.1+codex.20260818";
+const EXPECTED_PLUGIN_VERSION = "1.0.2+codex.20260819";
 
 // 需求中明确列出的内置 skill 清单，必须随插件一次性交付。
 const REQUIRED_SKILLS = [

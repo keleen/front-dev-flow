@@ -1,6 +1,6 @@
 {
   "plugin": "front-dev-flow",
-  "version": "1.0.1+codex.20260818",
+  "version": "1.0.2+codex.20260819",
   "entries": [
     {
       "skill": "front-dev-flow",
@@ -34,7 +34,7 @@
       },
       "modificationSummary": "front-dev-flow 适配版 Playwright E2E Skill，约束独立验收、有效性证明、浏览器范围和脱敏证据；补全基于 test-case.md 的脚本生成、PC/M 视口规范（PC=1920、M=375）、诊断修复闭环与证据落盘 SOP。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:9a3f1c2b7e8d4a6f0c5b1e29d37a84f0e6c2b9d41a7e3f58b0c2d64e9f1a7b3c"
+      "checksum": "sha256:38e19248ff82d9a9d8284ed0a124131bdc44653f7ef40440e33e18f8b32fb0c0"
     },
     {
       "skill": "storybook-figma-validation",

@@ -43,7 +43,7 @@ function readWorkflowUiHtml() {
 // MCP 服务实例声明插件名称、版本和跨工具的安全指引。
 const server = new McpServer({
     name: "front-dev-flow",
-    version: "1.0.1+codex.20260818"
+    version: "1.0.2+codex.20260819"
 }, {
     instructions: "front-dev-flow tools expose read-only projections and guarded workflow actions. Skills remain the source of delivery process rules."
 });
