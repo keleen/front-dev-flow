@@ -19,9 +19,9 @@
         "url": "TODO: 待补 OpenDesign 仓库固定来源 URL",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版 Figma 实现 Skill，约束 Figma 读取优先级、双审批、figma.md 和视觉验收交接。",
+      "modificationSummary": "基于 open-design 目录条目（Figma MCP server guide 整理）改造为 front-dev-flow 约束：Figma 读取优先级、双审批、figma.md 落盘、1:1 还原纪律、storybook-figma-validation 视觉验收交接，不引入上游附属脚本。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:03ec80873cc258db38cf1369746495b35b5a3871d6526964c2eab09542521110"
+      "checksum": "sha256:c3d04102c9d4559a5dbf757d536b26bbdb0f26161f6cf3909a1bb3dddcf32a8d"
     },
     {
       "skill": "playwright-e2e-validation",
