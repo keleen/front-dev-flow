@@ -4,7 +4,7 @@ description: 按 front-dev-flow 在实现完成且验证通过后，决定如何
 source:
   project: Superpowers
   license: MIT
-  adaptation: 适配 front-dev-flow 约束——本项目不创建 worktree，故移除 worktree 清理逻辑，改为常规 git 操作；集成决策由用户定；删除分支需显式输入 discard 确认；与第二次审批包协同。
+  adaptation: 适配 front-dev-flow 约束——本项目不创建 worktree，故移除 worktree 清理逻辑，改为常规 git 操作；集成决策由用户定；删除分支需显式输入 discard 确认；与交付审查和终态裁决协同。
 ---
 
 # Finishing a Development Branch
@@ -113,5 +113,5 @@ git branch -D <feature-branch>
 
 - 本项目不创建 worktree，无 worktree 清理步骤。
 - 完成前验证走 `$front-dev-flow:verification-before-completion`。
-- 整分支评估（第二次审批包）由不同于实施者的角色执行，结论纳入审批。
-- 受托模式下，分支整合决策需用户通过第二次审批包确认。
+- 整分支评估由不同于实施者的角色执行，结论纳入交付审查和终态裁决。
+- 受托模式下，分支整合决策需用户基于交付报告、质量门和整分支评估结论确认。

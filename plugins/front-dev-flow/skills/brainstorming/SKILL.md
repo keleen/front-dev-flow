@@ -4,7 +4,7 @@ description: 按 front-dev-flow 在执行任何代码、计划或设计文档之
 source:
   project: Superpowers
   license: MIT
-  adaptation: 适配 front-dev-flow 约束——需求方案写入 docs/feature/<safe-branch-name>/、澄清先于任何代码、范围/验收/约束显式化、受托模式下不提前进入实施。
+  adaptation: 适配 front-dev-flow 约束——需求写入 requirements.md，方案写入 design.md；澄清先于任何代码、范围/验收/约束显式化、受托模式下不提前进入实施。
 ---
 
 # Brainstorming
@@ -72,14 +72,14 @@ Always:
 ### Phase 3: Decide and Document
 
 1. **与用户确认选择** — 不要替他们决定范围。
-2. **写需求方案文档** — 保存到 `docs/feature/<safe-branch-name>/spec.md`（用户偏好的位置可覆盖此默认）。
-3. **文档须包含**：目标、范围（含明确排除项）、约束、验收标准、关键决策与理由。
-4. **规格审查**（可选但推荐）— 派发一个规格审查子智能体，按下面的审查清单确认 spec 完整、一致、可计划。
+2. **写需求文档** — 将原始需求、资料索引、澄清问答、范围、非目标和验收标准保存到 `docs/feature/<safe-branch-name>/requirements.md`。
+3. **写方案文档** — 将行为、UI、数据流、异常、风险、复用分析、影响预览、关键决策与理由保存到 `docs/feature/<safe-branch-name>/design.md`。
+4. **规格审查**（可选但推荐）— 派发一个规格审查子智能体，按下面的审查清单确认 `requirements.md` 与 `design.md` 完整、一致、可计划。
 
 ### Phase 4: Hand Off
 
 澄清与设计完成后：
-- 需求方案作为第一次审批包提交给用户审批。
+- `requirements.md` 与 `design.md` 共同作为第一次审批包提交给用户审批。
 - 审批通过后才进入 `$front-dev-flow:writing-plans`。
 - **受托执行模式下**：未经审批不得提前进入实施。
 
@@ -118,12 +118,13 @@ Always:
 
 ## Spec Document Reviewer Prompt（规格审查模板）
 
-派发规格审查子智能体时使用。目的：确认 spec 完整、一致、可进入计划。在 spec 写入 `docs/feature/<safe-branch-name>/spec.md` 之后派发。
+派发规格审查子智能体时使用。目的：确认需求与方案完整、一致、可进入计划。在 `requirements.md` 与 `design.md` 写入 `docs/feature/<safe-branch-name>/` 之后派发。
 
 ```
-你是一名规格文档审查员。验证该 spec 完整且可用于计划。
+你是一名需求方案文档审查员。验证该需求与方案完整且可用于计划。
 
-Spec 路径：[SPEC_FILE_PATH]
+Requirements 路径：[REQUIREMENTS_FILE_PATH]
+Design 路径：[DESIGN_FILE_PATH]
 
 检查项：
 | 类别 | 看什么 |
@@ -136,7 +137,7 @@ Spec 路径：[SPEC_FILE_PATH]
 校准：只标记会在计划阶段引发真实问题的项。缺失章节、矛盾、会两解的模糊需求才是问题；措辞微调、风格偏好不是。
 
 输出：
-## Spec Review
+## Requirements and Design Review
 **状态：** Approved | Issues Found
 **问题（如有）：** [章节 X]：[具体问题] - [为何影响计划]
 **建议（咨询性，不阻断）：** [改进建议]
@@ -171,13 +172,14 @@ Spec 路径：[SPEC_FILE_PATH]
 |------|----------|----------|
 | 1. 澄清目标 | 目标、范围、约束、验收 | 用户与你对"做什么/不做什么"一致 |
 | 2. 探索选项 | 列方案、权衡、视觉与否 | 方向明确 |
-| 3. 决定并文档 | 确认、写 spec、审查 | spec 完整可计划 |
+| 3. 决定并文档 | 确认、写 requirements/design、审查 | 需求与方案完整可计划 |
 | 4. 交接 | 审批、进入计划 | 第一次审批通过 |
 
 ## Front-dev-flow 适配要点
 
-- 需求方案落盘：`docs/feature/<safe-branch-name>/spec.md`。
-- 需求方案是**第一次审批包**，审批通过后才进入 `$front-dev-flow:writing-plans`。
+- 需求文档落盘：`docs/feature/<safe-branch-name>/requirements.md`。
+- 方案文档落盘：`docs/feature/<safe-branch-name>/design.md`。
+- `requirements.md` 与 `design.md` 是**第一次审批包**，审批通过后才进入 `$front-dev-flow:writing-plans`。
 - 澄清阶段不得编码、安装依赖或执行有副作用命令。
 - 受托执行模式下，未经审批不得提前进入实施。
 - 本 skill 仅含 `SKILL.md`，不引入附属脚本或文件。

@@ -19,9 +19,9 @@
         "url": "TODO: 待补 OpenDesign 仓库固定来源 URL",
         "ref": "main"
       },
-      "modificationSummary": "基于 open-design 目录条目（Figma MCP server guide 整理）改造为 front-dev-flow 约束：Figma 读取优先级、双审批、figma.md 落盘、1:1 还原纪律、storybook-figma-validation 视觉验收交接，不引入上游附属脚本。",
+      "modificationSummary": "基于 open-design 目录条目（Figma MCP server guide 整理）改造为 front-dev-flow 约束：Figma 读取优先级、双审批、figma.md 落盘、1:1 还原纪律、storybook-figma-validation 视觉验收交接，视觉结论纳入交付审查与终态裁决，不引入上游附属脚本。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:c3d04102c9d4559a5dbf757d536b26bbdb0f26161f6cf3909a1bb3dddcf32a8d"
+      "checksum": "sha256:325c349c85e5dbeb364f9dd3ae143ef9572e7288ebc5f8bf2a7aa1e0e719ff7b"
     },
     {
       "skill": "playwright-e2e-validation",
@@ -61,9 +61,9 @@
         "url": "https://github.com/obra/superpowers",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版需求澄清 Skill：整合 Superpowers brainstorming 完整方法论（四阶段、铁律、视觉辅助内联、规格审查模板），约束中文沟通、$front-dev-flow 限定调用名、需求方案落盘 docs/feature/<safe-branch-name>/spec.md。",
+      "modificationSummary": "front-dev-flow 适配版需求澄清 Skill：整合 Superpowers brainstorming 完整方法论（四阶段、铁律、视觉辅助内联、规格审查模板），约束中文沟通、$front-dev-flow 限定调用名、需求落盘 requirements.md、方案落盘 design.md。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:602cdd31e33086729f9100714cf66a713d3cb9bcb04f0290de5ca4a1bd80e35d"
+      "checksum": "sha256:efe90ab20f7037bb3f3106b4f48923311f5b64fe6f6104161f541bd4d170abfd"
     },
     {
       "skill": "writing-plans",
@@ -74,9 +74,9 @@
         "url": "https://github.com/obra/superpowers",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版计划 Skill：整合 Superpowers writing-plans 完整方法论，约束方案先行、计划落盘 docs/feature/<safe-branch-name>/plan.md、$front-dev-flow 限定调用名引用、可拆分并行与角色分配。",
+      "modificationSummary": "front-dev-flow 适配版计划 Skill：整合 Superpowers writing-plans 完整方法论，约束方案先行、计划落盘 implementation-plan.md、用例落盘 test-case.md、$front-dev-flow 限定调用名引用、可拆分并行与角色分配。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:9dc88c71d700a632f3783729af61e40e1b84a733fe5eb24ded7e88643d66a177"
+      "checksum": "sha256:fd2885c221059aaccde8869fe19e957edc61838105d49e2ba36c757d4c3ef4cd"
     },
     {
       "skill": "test-driven-development",
@@ -139,9 +139,9 @@
         "url": "https://github.com/obra/superpowers",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版代码审查发起 Skill：整合 Superpowers requesting-code-review 完整方法论，约束先过 verification、完整变更集、专项与集成并行、整分支评估需不同角色。",
+      "modificationSummary": "front-dev-flow 适配版代码审查发起 Skill：整合 Superpowers requesting-code-review 完整方法论，约束先过 verification、完整变更集、专项与集成并行、整分支评估需不同角色，审查结论进入交付审查与终态裁决。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:555f45f255abb959b702dd6f806d9a6e7c586f1ed6f1d16022a2679924068b37"
+      "checksum": "sha256:33b57e18d5d2808fbfed5928fff2ff610290d3e83af3decd2407390266e7160e"
     },
     {
       "skill": "receiving-code-review",
@@ -152,9 +152,9 @@
         "url": "https://github.com/obra/superpowers",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版审查意见处理 Skill：整合 Superpowers receiving-code-review 完整方法论，约束区分事实与建议、技术可行才实施、审查不替代验证、三角色协同、保留证据。",
+      "modificationSummary": "front-dev-flow 适配版审查意见处理 Skill：整合 Superpowers receiving-code-review 完整方法论，约束区分事实与建议、技术可行才实施、审查不替代验证、三角色协同、保留证据，反馈进入交付审查与终态裁决。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:975e0fd99bcfd3d32180b2b9a61377fbc74a19e00a69f9cb3260ea0058694ab2"
+      "checksum": "sha256:c5121d6e9d9721bbd777941961d6d58509408fff71e5dbff596049690f543b07"
     },
     {
       "skill": "verification-before-completion",
@@ -178,9 +178,9 @@
         "url": "https://github.com/obra/superpowers",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版计划执行 Skill：整合 Superpowers executing-plans 完整方法论，约束按审批计划逐步执行、检查点验证、不创建 worktree、多智能体可用走 subagent-driven-development、完成走 verification 与第二次审批。",
+      "modificationSummary": "front-dev-flow 适配版计划执行 Skill：整合 Superpowers executing-plans 完整方法论，约束按已审批 implementation-plan.md 与 test-case.md 逐步执行、检查点验证、不创建 worktree、多智能体可用走 subagent-driven-development、完成后进入交付审查与终态裁决。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:8f79601c199edc7bbb967ef85131d1ae5d268c4a57c409473499d8e661417ee3"
+      "checksum": "sha256:e2d3641983c678bf89ed561c82e24e3c5e97285e4e2c663a2b584504c55302c8"
     },
     {
       "skill": "finishing-a-development-branch",
@@ -191,9 +191,9 @@
         "url": "https://github.com/obra/superpowers",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版分支收尾 Skill：整合 Superpowers finishing-a-development-branch 完整方法论，移除 worktree 清理逻辑（本项目禁止 worktree），改为常规 git 操作，集成决策由用户定，删除分支需显式 discard 确认。",
+      "modificationSummary": "front-dev-flow 适配版分支收尾 Skill：整合 Superpowers finishing-a-development-branch 完整方法论，移除 worktree 清理逻辑（本项目禁止 worktree），改为常规 git 操作，集成决策由用户定，删除分支需显式 discard 确认，并与交付审查和终态裁决协同。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:2d6eeb1819ebf38b2e0618b4f53a088ba062f13ce0936fdab130abe131bbbe4b"
+      "checksum": "sha256:5a4b56f72c6cd0be0d11b66d14ade944811d3da1e01fd08b54b8c6f578fa9ede"
     },
     {
       "skill": "using-superpowers",

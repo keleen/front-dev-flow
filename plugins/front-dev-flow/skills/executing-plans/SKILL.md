@@ -4,7 +4,7 @@ description: 按 front-dev-flow 在方案与计划经审批后，在本会话按
 source:
   project: Superpowers
   license: MIT
-  adaptation: 适配 front-dev-flow 约束——隔离由 harness 提供不创建 worktree；多智能体可用走 $front-dev-flow:subagent-driven-development；完成走 verification-before-completion 与第二次审批；中文沟通。
+  adaptation: 适配 front-dev-flow 约束——隔离由 harness 提供不创建 worktree；多智能体可用走 $front-dev-flow:subagent-driven-development；执行已审批的 implementation-plan.md 与 test-case.md；中文沟通。
 ---
 
 # Executing Plans
@@ -28,7 +28,7 @@ EXECUTE THE APPROVED PLAN STEP-BY-STEP, VERIFY AT EACH CHECKPOINT, NEVER DEVIATE
 ### Step 1: Load and Review Plan
 
 1. 确认隔离由 harness/会话提供——**不创建 Git worktree**（本项目禁止）。
-2. 读取 `docs/feature/<safe-branch-name>/plan.md`。
+2. 读取已审批的 `docs/feature/<safe-branch-name>/implementation-plan.md` 与 `docs/feature/<safe-branch-name>/test-case.md`。
 3. 批判式审查：找出疑问或风险。
 4. 有疑问 → 先与用户澄清，不要硬执行。
 5. 无疑问 → 为各计划项建 todo，开始执行。
@@ -47,7 +47,8 @@ EXECUTE THE APPROVED PLAN STEP-BY-STEP, VERIFY AT EACH CHECKPOINT, NEVER DEVIATE
 
 全部任务完成并通过验证后：
 - 调用 `$front-dev-flow:verification-before-completion` 做完成前整体验证。
-- 进入第二次审批包（整分支评估），由不同角色执行，提交用户审批。
+- 发起 `$front-dev-flow:requesting-code-review`，并由不同角色执行代码审查、Playwright 验收、视觉验收和整分支评估（适用时）。
+- 将审查、质量门与整分支评估结论纳入交付审查与终态裁决；不得把该阶段误称为第二次审批，第二次审批已在编码前完成。
 
 ## When to Stop and Ask for Help
 

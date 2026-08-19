@@ -95,4 +95,4 @@ EVALUATE EVERY PIECE OF FEEDBACK BEFORE ACTING
 - 审查反馈与你的判定、证据一并存入 `docs/feature/<safe-branch-name>/evidence/code-review/`。
 - 代码审查不替代验证：实施改动后仍需通过 `$front-dev-flow:verification-before-completion`。
 - 三角色协同：Playwright 验收、视觉验收、整分支评估在适用时由不同角色执行，不与实施者为同一人。
-- 受托模式下，审查反馈需纳入第二次审批包（整分支评估）一并提交。
+- 受托模式下，审查反馈需与整分支评估一并提交父任务，用于交付审查、质量门记录和终态裁决。
