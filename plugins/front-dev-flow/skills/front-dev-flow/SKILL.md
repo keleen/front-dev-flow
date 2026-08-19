@@ -92,7 +92,7 @@ E2E 必须形成明确结论：适用时执行 `$front-dev-flow:playwright-e2e-v
 
 1. 校验 `skills/routing-golden-prompts.json`，覆盖直接请求、间接请求、边界请求和负向请求，负向准确性优先于扩大触发范围。
 2. 校验 `skills/sources.json`，每个内置 skill 都必须记录来源类型、许可证、修改摘要、文件清单和 `sha256` 内容校验。
-3. 校验插件 manifest、repo-local marketplace、14 个内置 skill 和根部两个专项 skill。
+3. 校验插件 manifest、repo-local marketplace、14 个内置 skill 和插件内 skill 路径下的两个专项 skill。
 4. 在全新任务中验证 `$front-dev-flow:*` 限定调用解析到当前插件内置副本；无法做安装态验证时必须在交付报告中标记缺口，不能声明完整发布。
 
 ## 终态

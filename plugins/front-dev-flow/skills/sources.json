@@ -8,7 +8,7 @@
       "license": "MIT",
       "modificationSummary": "front-dev-flow 自研主编排 Skill，覆盖双审批、TDD、独立验收、分支评估、MCP 工具和交付证据。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:5045564971873e2c5a60ce4c268d5856524e95ad1ce4649891080e829c7efb9c"
+      "checksum": "sha256:85e2b45ffe94a65e69eb242f7a1b41587d16c9e9492fe7f56fa9b45450214d7b"
     },
     {
       "skill": "figma-implement-design",

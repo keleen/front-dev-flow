@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 当前测试文件路径用于推导仓库根目录。
 const TEST_FILE = fileURLToPath(import.meta.url);
 
-// 仓库根目录用于读取插件制品、marketplace 和内置 skill。
+// 仓库根目录用于读取插件制品与 marketplace；内置 skill 统一从插件内 skill 路径读取。
 const REPO_ROOT = path.resolve(path.dirname(TEST_FILE), "..");
 
 // front-dev-flow 插件根目录是本仓库交付的 Codex App Plugin 制品位置。
@@ -169,17 +169,12 @@ describe("front-dev-flow plugin package", () => {
   });
 
   it("adapts branch assessment and visual validation to the front-dev-flow workflow", () => {
-    const rootBranchSkill = readText(path.join(REPO_ROOT, "branch-change-test-assessment", "SKILL.md"));
-    const rootStorybookSkill = readText(path.join(REPO_ROOT, "storybook-figma-validation", "SKILL.md"));
     const branchSkill = readText(
       path.join(PLUGIN_ROOT, "skills", "branch-change-test-assessment", "SKILL.md")
     );
     const storybookSkill = readText(
       path.join(PLUGIN_ROOT, "skills", "storybook-figma-validation", "SKILL.md")
     );
-
-    assert.equal(rootBranchSkill, branchSkill);
-    assert.equal(rootStorybookSkill, storybookSkill);
 
     for (const markdown of [branchSkill, storybookSkill]) {
       assert.ok(markdown.includes("docs/feature/<safe-branch-name>/"));
