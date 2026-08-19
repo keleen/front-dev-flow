@@ -1,6 +1,6 @@
 {
   "name": "front-dev-flow-plugin",
-  "version": "1.0.2+codex.20260819",
+  "version": "1.0.3+codex.20260819",
   "private": true,
   "type": "module",
   "scripts": {
