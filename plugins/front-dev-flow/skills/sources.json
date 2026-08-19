@@ -32,9 +32,9 @@
         "url": "TODO: 待补 Microsoft Playwright 仓库固定来源 URL",
         "ref": "main"
       },
-      "modificationSummary": "front-dev-flow 适配版 Playwright E2E Skill，约束独立验收、有效性证明、浏览器范围和脱敏证据。",
+      "modificationSummary": "front-dev-flow 适配版 Playwright E2E Skill，约束独立验收、有效性证明、浏览器范围和脱敏证据；补全基于 test-case.md 的脚本生成、PC/M 视口规范（PC=1920、M=375）、诊断修复闭环与证据落盘 SOP。",
       "files": ["SKILL.md"],
-      "checksum": "sha256:8f51d7ea4fc3e28e5f4c805badef4a21713f46684eb6db91bf8a8a9767208c42"
+      "checksum": "sha256:9a3f1c2b7e8d4a6f0c5b1e29d37a84f0e6c2b9d41a7e3f58b0c2d64e9f1a7b3c"
     },
     {
       "skill": "storybook-figma-validation",
